@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT</title>
+<meta name="description" content="USDA agricultural statistics in 3D: every U.S. county from the Census of Agriculture, and a map of what USDA measures, where and for how long.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a county agent's almanac for the data age; plain, sure, proud of the land.
+   IDEA: the front page of a plat book: two plates to open, the numbers that matter printed on the cover.
+   PICTURE: a hand-drawn isometric block of county columns, the same shape the explorer makes.
+   COLOUR and TYPE: field-paper ground, crop-green ramp, soil brown for decline; Archivo condensed + Inter.
+   LAYOUT: nav, title + picture, two plate cards, figures strip, how it works, sources. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px}
+nav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+</style>
+<nav><b>FIELDCOUNT</b><a href="explorer/">County explorer</a><a href="cube/">Coverage cube</a><a href="about.html">About and sources</a></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+h1{font-size:clamp(36px,5.2vw,52px);line-height:1.05;margin:0 0 14px;font-weight:760;text-wrap:balance}
+.lede{font-size:17px;max-width:56ch;margin:0;color:var(--mute)}
+.art{width:100%;height:auto;display:block}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>USDA farm statistics you can walk around in</h1>
+    <p class="lede">Two 3D views built from the public bulk files of the USDA National Agricultural Statistics Service. One raises every U.S. county by what it farms. The other shows what USDA measures, where, and for how long, including what it has stopped counting.</p>
+  </div>
+  <svg class="art" id="art" viewBox="0 0 560 360" role="img" aria-label="Isometric block of county columns of varying heights"></svg>
+</div></header>
+
+<style>
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.plate{display:grid;gap:8px;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:22px;text-decoration:none;min-height:44px}
+.plate:hover,.plate:focus-visible{border-color:var(--acc);outline:none}
+.plate h2{font-size:30px;line-height:1.05;margin:0;font-weight:720}
+.plate p{margin:0;color:var(--mute)}
+.plate span{font-weight:600;color:var(--acc)}
+@media(max-width:700px){.plates{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap plates">
+  <a class="plate" href="explorer/"><h2>County explorer</h2><p>3,078 counties from the 2017 and 2022 Census of Agriculture. Choose any of 22 measures for height and colour: sales, net income, cattle, corn, irrigation, federal payments, producer age. Switch to five-year change or per square mile.</p><span>Open the explorer →</span></a>
+  <a class="plate" href="cube/"><h2>Coverage cube</h2><p>Every commodity, state and year in Quick Stats as a lit cell. Slice by sector or state, colour by how much is withheld or whether county detail exists, and see the series that went dark.</p><span>Open the cube →</span></a>
+</div></section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:2px solid var(--ink)}
+.fig{padding:12px 16px 6px 0;border-right:1px solid var(--rule)}.fig:last-child{border-right:0}
+.fig b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:34px;line-height:1.1;font-weight:700;white-space:nowrap}
+.fig span{font-size:14px;color:var(--mute)}
+.up{color:var(--acc)}.dn{color:var(--neg)}
+h2.sec{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 14px;font-weight:720;text-wrap:balance}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 class="sec">Fewer farms, much more money, older farmers</h2>
+  <div class="figs">
+    <div class="fig"><b>1.90M</b><span>farms in 2022, <span class="dn">−6.9%</span> since 2017</span></div>
+    <div class="fig"><b>$543.1B</b><span>products sold, <span class="up">+39.8%</span> (nominal)</span></div>
+    <div class="fig"><b>$151.6B</b><span>net cash farm income, <span class="up">+72.5%</span></span></div>
+    <div class="fig"><b>58.1 yrs</b><span>average producer age, up 0.6 years</span></div>
+    <div class="fig"><b>867</b><span>counties where 2022 milk sales are withheld (D)</span></div>
+  </div>
+  <p style="font-size:14px;color:var(--mute);margin:10px 0 0">USDA NASS Census of Agriculture, 2017 and 2022, national totals and county counts computed from the bulk Quick Stats files.</p>
+</div></section>
+
+<style>
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how h3{font-size:22px;margin:0 0 6px;font-weight:700}
+.how p{margin:0;max-width:44ch}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--panel);border-block:1px solid var(--rule)"><div class="wrap">
+  <h2 class="sec">How it stays current</h2>
+  <div class="how">
+    <div><h3>Checks USDA daily</h3><p>A scheduled job reads the NASS bulk-file page and ERS data product pages, and downloads only files whose date, size or timestamp changed.</p></div>
+    <div><h3>Converts to Parquet</h3><p>Each release becomes a compressed columnar file with numeric values, suppression flags and county FIPS codes, queried with DuckDB.</p></div>
+    <div><h3>Rebuilds these pages</h3><p>The county and coverage data behind both views are regenerated after each update. When the 2027 Census lands, the explorer moves to 2022 vs 2027 on its own.</p></div>
+  </div>
+</div></section>
+
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap">
+  <p style="margin:0 0 6px">Data: USDA National Agricultural Statistics Service, Quick Stats bulk files (public domain). This product uses USDA NASS data but is not endorsed or certified by NASS or USDA. <a href="https://github.com/RobotWhiteBread/FIELDCOUNT">Source on GitHub</a> · <a href="about.html">About and sources</a></p>
+  <p style="margin:0">Data last rebuilt <span id="built">2026-12-04</span>.</p>
+</div></footer>
+
+<script>
+{
+const s=document.getElementById('art');
+const RAMP=['#f4ecb8','#dee596','#bdd976','#92c762','#62ae56','#3a9156','#25725c','#1e5662','#1d3c63'];
+// fixed pseudo-heights so the picture is the same every load
+const H=[3,5,2,8,4,6,9,3,2,7,5,4,10,6,3,2,5,8,4,6,3,7,9,5,2,4,6,3,8,5,4,7,2,6,9,4,3,5,7,6,2,8,5,3,6,4,9,7,3,5];
+const cw=26,ch=13,ox=280,oy=100;let out='';const cells=[];for(let r=0;r<7;r++)for(let c=0;c<7;c++)cells.push([r,c]);cells.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]));
+for(const [r,c] of cells){const i=r*7+c,h=H[i%H.length]*14+8,x=ox+(c-r)*cw,y=oy+(c+r)*ch+60,col=RAMP[Math.min(8,Math.floor(H[i%H.length]*0.85))];
+ out+=`<g><path d="M${x} ${y-h}l${cw} ${ch}l-${cw} ${ch}l-${cw} -${ch}z" fill="${col}"/><path d="M${x-cw} ${y-h+ch}l${cw} ${ch}v${h}l-${cw} -${ch}z" fill="${col}" style="filter:brightness(.82)"/><path d="M${x} ${y-h+2*ch}l${cw} -${ch}v${h}l-${cw} ${ch}z" fill="${col}" style="filter:brightness(.68)"/></g>`}
+s.innerHTML=out;
+}
+</script>
+</body></html>

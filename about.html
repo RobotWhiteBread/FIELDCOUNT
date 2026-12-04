@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: About and sources</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a methods appendix that respects the reader's time.
+   IDEA: the back matter of a statistical bulletin: sources, definitions, caveats, in order.
+   PICTURE: none needed beyond a clean sources table; the plates live on the other pages.
+   COLOUR and TYPE: same tokens as the site; Archivo condensed headings, Inter text.
+   LAYOUT: nav, one reading column, tables full column width. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%;line-height:1.1}
+a{color:inherit}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--rule);font-size:15px}
+nav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}nav b a{text-decoration:none}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+main{max-width:760px;margin:0 auto;padding:clamp(24px,4vw,56px) 16px}
+h1{font-size:clamp(32px,4.5vw,46px);margin:0 0 12px;font-weight:750}
+h2{font-size:26px;margin:36px 0 8px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}}
+</style></head><body>
+<nav><b><a href="./">FIELDCOUNT</a></b><a href="explorer/">County explorer</a><a href="cube/">Coverage cube</a><a href="about.html" aria-current="page">About and sources</a></nav>
+<main>
+  <h1>About and sources</h1>
+  <p>FIELDCOUNT turns the public bulk files of the USDA National Agricultural Statistics Service into 3D views anyone can explore in a browser. Nothing here is modelled or estimated: every number is one USDA published, and every gap is one USDA left.</p>
+
+  <h2>Sources</h2>
+  <table class="stack"><thead><tr><th>Dataset</th><th>Publisher</th><th>Used for</th></tr></thead><tbody>
+    <tr><td data-l="Dataset"><a href="https://www.nass.usda.gov/datasets/">Quick Stats bulk files</a> (survey: crops, animals and products, demographics, economics, environmental)</td><td data-l="Publisher">USDA NASS</td><td data-l="Used for">Coverage cube</td></tr>
+    <tr><td data-l="Dataset">Census of Agriculture bulk files, 2002 to 2022</td><td data-l="Publisher">USDA NASS</td><td data-l="Used for">County explorer, coverage cube</td></tr>
+    <tr><td data-l="Dataset">County boundaries (<a href="https://github.com/topojson/us-atlas">us-atlas</a>, from Census Bureau cartographic files)</td><td data-l="Publisher">U.S. Census Bureau</td><td data-l="Used for">County shapes and land area</td></tr>
+  </tbody></table>
+
+  <h2>How to read the numbers</h2>
+  <p><b>(D) withheld.</b> NASS suppresses a county value when publishing it would reveal one operation. Those counties show grey in the explorer, and the cube's "withheld share" colour shows how much of each cell is suppressed. A withheld value is not zero.</p>
+  <p><b>Dollars are nominal.</b> Change from 2017 to 2022 includes inflation.</p>
+  <p><b>Geography.</b> NASS reports Alaska by census area, so most boroughs show no data. Virginia's independent cities are folded into their surrounding counties. Connecticut's 2022 figures use its former counties.</p>
+  <p><b>Coverage cube cells.</b> A cell is lit when NASS published at least one value for that commodity, state (or the national level) and year, at any geography from national down to county, district, watershed or ZIP code.</p>
+
+  <h2>Updates</h2>
+  <p>A scheduled job checks USDA for new bulk files, converts them to Parquet and rebuilds the data behind these pages. The date each page was last rebuilt is shown in its footer.</p>
+
+  <h2>Credit and terms</h2>
+  <p>USDA NASS data are in the public domain. This product uses USDA NASS data but is not endorsed or certified by NASS or USDA. Code for this site is MIT licensed. Source code: <a href="https://github.com/RobotWhiteBread/FIELDCOUNT">github.com/RobotWhiteBread/FIELDCOUNT</a>.</p>
+</main>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body></html>
