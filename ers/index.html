@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: ERS data catalog</title>
+<meta name="description" content="A searchable catalog of every USDA Economic Research Service data product and file, with what each file contains.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a reference librarian's card catalog; orderly, complete, quietly useful.
+   IDEA: the drawer of index cards for every ERS dataset: product, files, and what is inside each file.
+   PICTURE: the catalog itself, one card row per product that opens to its files and columns.
+   COLOUR and TYPE: site tokens; green for held, soil for not yet held; Archivo condensed + Inter.
+   LAYOUT: nav, finding and counts, search and filters, product list with expandable file rows. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="./" aria-current="page">ERS catalog</a><a href="../about.html">About and sources</a></nav>
+
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;text-wrap:balance;max-width:24ch}
+.lede{max-width:72ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:32px;line-height:1.1;font-weight:700;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Every ERS dataset, and what is inside it</h1>
+  <p class="lede">The USDA Economic Research Service publishes about a hundred data products as spreadsheets, CSVs and zip files spread across separate pages. This catalog lists every product and every file, with the sheets and column names inside each one, so you can find the right table before downloading anything. Each file links to its official ERS source.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span>catalog</span></div></div>
+</div></header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,input,.btn,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+input{min-width:260px}
+select:focus-visible,input:focus-visible,.btn:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.list{display:grid;gap:8px}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:14px 16px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:17px}
+summary .meta{font-size:13px;color:var(--mute);white-space:nowrap;align-self:center}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);margin-left:8px;vertical-align:2px}
+.chip.held{border-color:var(--acc);color:var(--acc)}.chip.partly{border-color:var(--acc)}.chip.not{border-color:var(--neg);color:var(--neg)}
+.files{padding:0 16px 14px;display:grid;gap:10px}
+.file{border-top:1px solid var(--rule);padding-top:10px;font-size:14px}
+.file .nm{font-weight:600;overflow-wrap:anywhere}
+.file .cols{color:var(--mute);overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:600px){summary{grid-template-columns:minmax(0,1fr)}input{min-width:0;width:100%}}
+</style>
+<main class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label style="flex:1">Search products, files and column names<input id="q" type="search" placeholder="e.g. corn, county, poverty, FIPS" autocomplete="off"></label>
+    <label>Status<select id="st"><option value="">All products</option><option value="held">Fully collected</option><option value="partly held">Partly collected</option><option value="not held">Not collected yet</option><option value="no download files">No download files</option></select></label>
+    <a class="btn" href="ers_catalog.csv" download>Catalog CSV</a>
+  </div>
+  <p class="note" id="count"></p>
+  <div class="list" id="list"></div>
+</div></main>
+
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap"><div style="max-width:90ch">
+  <p>How it is built: a script reads the ERS data-products index, lists every download link on each product page and its sub-pages, and opens each collected file to record its sheets, header row and size. "Collected" means FIELDCOUNT holds a copy for analysis; every file is still published by ERS at the linked source. Column names come from the first header-like row of the first sheet, so multi-table workbooks may show a title row instead.</p>
+  <p>Data: USDA Economic Research Service (public domain). This product uses ERS data but is not endorsed by ERS or USDA.</p>
+</div></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length===h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+const size=b=>{b=+b;return b>1e6?(b/1e6).toFixed(1)+' MB':b>1e3?Math.round(b/1e3)+' KB':b+' B'};
+let P=[],F=[],byProd={};
+const chip=s=>`<span class="chip ${s==='held'?'held':s==='partly held'?'partly':s==='not held'?'not':''}">${esc({'held':'collected','partly held':'partly collected','not held':'not collected','no download files':'no files'}[s]||s)}</span>`;
+function render(){const q=$('q').value.toLowerCase().trim(),st=$('st').value;
+  const rows=P.filter(p=>(!st||p.status===st)&&(!q||(p.title+' '+p.product).toLowerCase().includes(q)||(byProd[p.product]||[]).some(f=>(f.file+' '+f.columns+' '+f.sheets).toLowerCase().includes(q))));
+  $('count').textContent=`${rows.length} of ${P.length} products`;
+  $('list').innerHTML=rows.length?rows.map(p=>{const fs=byProd[p.product]||[];
+    return `<details${q&&fs.length?' open':''}><summary><b>${esc(p.title)}${chip(p.status)}</b><span class="meta">${esc(p.files_held)} of ${esc(p.files_offered)} data files</span></summary>
+    <div class="files"><div class="note"><a href="${esc(p.page)}">Product page at ERS</a></div>${fs.map(f=>`<div class="file"><div class="nm">${f.source_url?`<a href="${esc(f.source_url)}">${esc(f.file)}</a>`:esc(f.file)} <span class="note">${esc(f.format)} · ${size(f.bytes)}${f.rows?` · ${esc(f.rows)} rows`:''}</span></div>${f.sheets?`<div class="cols">Sheets: ${esc(f.sheets)}</div>`:''}${f.columns?`<div class="cols">Columns: ${esc(f.columns)}</div>`:''}</div>`).join('')||'<div class="note">No files collected yet.</div>'}</div></details>`}).join('')
+    :`<p class="note">${P.length?'No products match.':'The catalog appears here after the first catalog run.'}</p>`}
+Promise.all([fetch('ers_products.csv').then(r=>r.ok?r.text():''),fetch('ers_catalog.csv').then(r=>r.ok?r.text():'')]).then(([a,b])=>{
+  P=a?parseCSV(a):[];F=b?parseCSV(b):[];for(const f of F)if(f.product)(byProd[f.product]??=[]).push(f);
+  const held=P.filter(p=>p.status==='held').length,part=P.filter(p=>p.status==='partly held').length;
+  $('kpis').innerHTML=[[P.length,'ERS data products'],[F.length.toLocaleString(),'files catalogued'],[held,'products fully collected'],[part,'partly collected']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  render()}).catch(()=>render());
+$('q').oninput=render;$('st').onchange=render;
+}
+</script>
+</body></html>

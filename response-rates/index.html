@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Response rates</title>
+<meta name="description" content="Every published USDA NASS survey response rate in one open table, with sources and CSV downloads.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: the attendance sheet of American farm statistics: who answered, survey by survey, year by year.
+   PICTURE: one line per survey falling across the years, the selected survey drawn strong.
+   COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="./" aria-current="page">Response rates</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
+
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;text-wrap:balance;max-width:24ch}
+.lede{max-width:70ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:32px;line-height:1.1;font-weight:700;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.dn{color:var(--neg)}.up{color:var(--acc)}
+</style>
+<header class="band"><div class="wrap">
+  <h1 id="h1">How many farmers answer USDA's surveys</h1>
+  <p class="lede">Every response rate NASS has published in its Methodology and Quality Measures reports, plus the Census of Agriculture, in one open table. Each number links to the NASS document it came from. Download it, chart it, cite it.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span>response rates</span></div></div>
+</div></header>
+
+<style>
+.fig{position:relative;height:clamp(300px,42vw,440px);background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,input,button,.btn{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+input{min-width:220px}
+select:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label>Survey<select id="rep"></select></label>
+    <label>Geography<select id="geo"></select></label>
+    <label>Search<input id="q" type="search" placeholder="report, state, year" autocomplete="off"></label>
+    <a class="btn" href="response_rates.csv" download>Download CSV</a>
+    <a class="btn" href="response_rates_long.csv" download>All parsed table cells (CSV)</a>
+  </div>
+  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Response rate by year, one line per survey"></svg></div>
+  <p class="note" id="chartnote">National response rate by year. Grey lines are the other surveys; the selected survey is drawn in green.</p>
+</div></section>
+
+<style>
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.more{margin-top:10px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:28px;margin:0 0 10px">The table</h2>
+  <div class="scroll"><table><thead><tr><th>Survey</th><th>Geography</th><th class="n">Year</th><th class="n">Response rate</th><th class="n">Sample size</th><th>Source</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <button class="more" id="more" hidden>Show more rows</button>
+  <p class="note" id="count"></p>
+</div></section>
+
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap"><div style="max-width:90ch">
+  <h2 style="font-size:22px;color:var(--ink);margin:0 0 6px">How these numbers were collected</h2>
+  <p>NASS publishes a Methodology and Quality Measures document for each of about 30 report series, usually within a month of the report. A script downloads every one, extracts the tables whose titles name a response rate, and records each value with the document it came from. When two documents report the same survey and year, the newer document is used. Weighted item response rates are kept in the full CSV but left out of the headline series, which uses the overall response rate. Census of Agriculture rates come from NASS announcements. Not every NASS report publishes a quality-measures document, so some surveys are absent.</p>
+  <p>Data: USDA National Agricultural Statistics Service (public domain). This product uses USDA NASS data but is not endorsed or certified by NASS or USDA. <span id="builtwrap" hidden>Data last harvested <span id="built"></span>.</span></p>
+</div></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length===h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+let D=[],shown=200;const st={rep:'',geo:'United States',q:''};
+const key=r=>r.report+' · '+r.survey+(r.reference?' ('+r.reference+')':'');
+function filtered(){const q=st.q.toLowerCase();return D.filter(r=>(!st.rep||key(r)===st.rep)&&(!st.geo||r.geography===st.geo)&&(!q||(r.report+' '+r.survey+' '+(r.reference||'')+' '+r.geography+' '+r.year).toLowerCase().includes(q)))
+  .sort((a,b)=>b.year-a.year||a.report.localeCompare(b.report))}
+function table(){const rows=filtered();const tb=$('tb');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="empty">${D.length?'No rows match these filters.':'No response rates harvested yet. They appear here after the first harvest run.'}</td></tr>`;$('more').hidden=true;$('count').textContent='';return}
+  tb.innerHTML=rows.slice(0,shown).map(r=>`<tr><td>${esc(r.survey)}${r.reference?` <span style="color:var(--mute)">${esc(r.reference)}</span>`:''}</td><td>${esc(r.geography)}</td><td class="n">${esc(r.year)}</td><td class="n">${esc((+r.response_rate_pct).toFixed(1))}%</td><td class="n">${r.sample_size?esc((+r.sample_size).toLocaleString()):''}</td><td>${r.source_document?`<a href="${esc(r.source_document)}">NASS document</a>`:''}</td></tr>`).join('');
+  $('more').hidden=rows.length<=shown;$('count').textContent=`${rows.length.toLocaleString()} rows${rows.length>shown?`, showing ${shown}`:''}.`}
+function chart(){const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const nat=D.filter(r=>r.geography==='United States');const groups={};for(const r of nat)(groups[key(r)]??=[]).push(r);
+  for(const g in groups)groups[g].sort((a,b)=>a.year-b.year);
+  if(!nat.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" style="color:var(--mute)" font-size="15">No national response rates yet</text>`;return}
+  const ys=nat.map(r=>+r.year),x0=Math.min(...ys),x1=Math.max(...ys),small=W<520;
+  const L=small?36:48,R=small?12:150,T=16,B=32,X=y=>L+(x1===x0?0.5:(y-x0)/(x1-x0))*(W-L-R),Y=v=>T+(1-v/100)*(H-T-B);
+  let out='';for(const v of [0,25,50,75,100])out+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}%</text>`;
+  const step=Math.max(1,Math.ceil((x1-x0)/(small?4:8)));for(let y=x0;y<=x1;y+=step)out+=`<text x="${X(y)}" y="${H-10}" text-anchor="middle" font-size="12" fill="var(--mute)">${y}</text>`;
+  const sel=st.rep;const line=(g,strong)=>{const pts=groups[g];const d=pts.map((r,i)=>(i?'L':'M')+X(+r.year).toFixed(1)+' '+Y(+r.response_rate_pct).toFixed(1)).join('');
+    return `<path d="${d}" fill="none" stroke="${strong?'var(--acc)':'var(--faint)'}" stroke-width="${strong?3:1.5}"/>`+(strong?pts.map(r=>`<circle cx="${X(+r.year)}" cy="${Y(+r.response_rate_pct)}" r="4" fill="var(--acc)"><title>${esc(r.year)}: ${esc(r.response_rate_pct)}%</title></circle>`).join(''):'')};
+  const names=Object.keys(groups);const focus=sel&&groups[sel]?sel:names.sort((a,b)=>groups[b].length-groups[a].length)[0];
+  for(const g of names)if(g!==focus)out+=line(g,false);out+=line(focus,true);
+  const last=groups[focus].at(-1);if(!small)out+=`<text x="${X(+last.year)+8}" y="${Y(+last.response_rate_pct)+4}" font-size="13" font-weight="600" fill="var(--ink)">${esc(last.response_rate_pct)}% in ${esc(last.year)}</text>`;
+  s.innerHTML=out;$('chartnote').textContent=`National response rate by year. Green: ${focus.split(' · ')[1]||focus}. Grey: ${names.length-1} other surveys.`}
+function kpis(){const nat=D.filter(r=>r.geography==='United States');const surveys=new Set(D.map(key)).size;const ys=D.map(r=>+r.year);
+  const cen=nat.filter(r=>r.report==='Census of Agriculture').sort((a,b)=>a.year-b.year);
+  const drops=[];const g={};for(const r of nat)(g[key(r)]??=[]).push(r);for(const k in g){const a=g[k].sort((x,y)=>x.year-y.year);if(a.length>=2)drops.push(+a.at(-1).response_rate_pct-+a[0].response_rate_pct)}
+  const falling=drops.filter(d=>d<0).length;
+  const k=[[surveys,'surveys with published response rates'],[ys.length?`${Math.min(...ys)}–${Math.max(...ys)}`:'–','years covered']];
+  if(cen.length>=2)k.push([`${cen.at(-1).response_rate_pct}%`,`Census of Agriculture ${esc(cen.at(-1).year)}, <span class="dn">${esc((cen.at(-1).response_rate_pct-cen[0].response_rate_pct).toFixed(1))} pts</span> since ${esc(cen[0].year)}`]);
+  if(drops.length)k.push([`${falling} of ${drops.length}`,'surveys with a lower rate now than in their first published year']);
+  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('')}
+function fill(){const reps=[...new Set(D.map(key))].sort();$('rep').innerHTML='<option value="">All surveys</option>'+reps.map(r=>`<option>${esc(r)}</option>`).join('');
+  const geos=[...new Set(D.map(r=>r.geography))].sort((a,b)=>(b==='United States')-(a==='United States')||a.localeCompare(b));
+  $('geo').innerHTML='<option value="">All geographies</option>'+geos.map(g=>`<option${g===st.geo?' selected':''}>${esc(g)}</option>`).join('')}
+$('rep').onchange=e=>{st.rep=e.target.value;shown=200;table();chart()};
+$('geo').onchange=e=>{st.geo=e.target.value;shown=200;table()};
+$('q').oninput=e=>{st.q=e.target.value;shown=200;table()};
+$('more').onclick=()=>{shown+=500;table()};
+const ro=new ResizeObserver(()=>chart());ro.observe($('fig'));
+fetch('response_rates.csv').then(r=>r.ok?r.text():'').then(t=>{D=t?parseCSV(t):[];fill();kpis();table();chart();
+  fetch('response_rates.csv',{method:'HEAD'}).then(r=>{const lm=r.headers.get('last-modified');if(lm){$('built').textContent=new Date(lm).toLocaleDateString();$('builtwrap').hidden=false}}).catch(()=>{})})
+ .catch(()=>{D=[];table();chart()});
+}
+</script>
+</body></html>
