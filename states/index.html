@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: State reports</title><meta name="description" content="A report for every state from public USDA data: census, top counties, forecast accuracy, response rates, chemical use, drought and crop insurance, disaster designations and congressional districts.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--c3:light-dark(#3a6ea5,#8ab4e8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif;font-stretch:80%;line-height:1.08}
+.draft{background:var(--neg);color:var(--bg);padding:8px max(4vw,16px);font-weight:600;font-size:14px}
+.band{padding:clamp(16px,3vw,32px) max(4vw,16px)}.wrap{max-width:1080px;margin:0 auto}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+select,button,a.btn{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 12px;text-decoration:none;display:inline-flex;align-items:center}
+h1{font-size:clamp(38px,6vw,64px);margin:14px 0 4px}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:18px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 6px 0;border-right:1px solid var(--rule)}.kpi:last-child{border:0}
+.kpi b{display:block;font-family:Archivo;font-stretch:80%;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.up{color:var(--acc)}.dn{color:var(--neg)}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:16px}nav.toc a{color:var(--mute)}
+section.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:clamp(16px,2.6vw,28px);margin:0 0 22px}
+.kick{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h2{font-size:28px;margin:2px 0 6px}h3{font-size:18px;margin:18px 0 6px}
+p.say{margin:0 0 10px;max-width:75ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}
+svg text{fill:var(--mute);font:11px Inter,sans-serif}
+.sm b{font-size:13px;display:block;line-height:1.2;min-height:2.4em}.sm small{color:var(--mute);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:8px;margin-right:5px}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.hbar span:first-child{overflow-wrap:anywhere;line-height:1.25}.hbar{display:grid;grid-template-columns:38% 1fr auto;gap:8px;align-items:center;font-size:14px;padding:3px 0}.hbar i{display:block;height:14px;background:var(--neg);border-radius:2px}
+@media print{.pick,nav.topnav,nav.toc{display:none}body{background:#fff}section.card{break-inside:avoid;border:0;padding:0 0 12px}}
+</style></head><body>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../studies/">Studies</a><a href="../states/" aria-current="page">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav><div class="draft" role="note">Initial findings, under review. Numbers and wording may change as the checks continue; each figure below traces to a public USDA file.</div>
+<header class="band"><div class="wrap">
+  <div class="pick"><label style="display:grid;gap:2px;font-size:13px;color:var(--mute)">State<select id="st" aria-label="State"></select></label>
+    <button id="prev" aria-label="Previous state">←</button><button id="next" aria-label="Next state">→</button>
+    <a class="btn" id="exp3d" target="_blank" rel="noopener">3D county explorer</a><button onclick="print()">Print or save as PDF</button></div>
+  <h1 id="name"></h1><p class="lede" id="lede"></p>
+  <div class="kpis" id="kpis"></div>
+  <nav class="toc"><a href="#s-farm">Farm profile</a><a href="#s-cty">Top counties</a><a href="#s-fc">Forecast accuracy</a><a href="#s-rr">Response rates</a><a href="#s-chem">Chemical use</a><a href="#s-ins">Drought and insurance</a><a href="#s-dis">Disaster designations</a><a href="#s-cd">Congressional districts</a></nav>
+</div></header>
+<main class="band" style="padding-top:0"><div class="wrap" id="body"></div></main>
+<footer class="band"><div class="wrap note">Sources: USDA NASS Quick Stats and Census of Agriculture (2002 to 2022); NASS Methodology and Quality Measures reports; USDA RMA Summary of Business and Cause of Loss; U.S. Drought Monitor (NDMC, UNL); USDA FSA disaster designations; U.S. Census Bureau and UCLA congressional district boundaries. Dollars are nominal. District figures are estimates that split county totals by land area. This product uses USDA data but is not endorsed or certified by USDA.</div></footer>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const money=v=>{if(v==null)return '–';const a=Math.abs(v);return '$'+(a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(a>=1e8?0:1)+'M':a>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v))};
+const num=v=>v==null?'–':Math.abs(v)>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v).toLocaleString();
+const pct=(a,b)=>(a>0&&b!=null)?(b-a)/a*100:null;
+const chg=p=>p==null?'':`<span class="${p>=0?'up':'dn'}">${p>=0?'+':''}${p.toFixed(0)}%</span>`;
+let ALL,order,cur;
+function line(W,H,series,opt={}){ // series:[{pts:[[x,y]],color,dash}]
+  const all=series.flatMap(s=>s.pts);if(!all.length)return '';const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+  const x0=opt.x0??Math.min(...xs),x1=opt.x1??Math.max(...xs),y0=opt.y0??Math.min(0,...ys),y1=opt.y1??((Math.max(...ys)*1.05)||1);
+  const L=opt.axis?38:4,B=opt.axis?18:4,sx=v=>L+(v-x0)/((x1-x0)||1)*(W-L-6),sy=v=>H-B-(v-y0)/((y1-y0)||1)*(H-B-6);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${opt.label||'chart'}">`;
+  if(opt.axis){for(const t of opt.ticks||[y0,(y0+y1)/2,y1])s+=`<line x1="${L}" x2="${W-6}" y1="${sy(t)}" y2="${sy(t)}" stroke="${css('--rule')}"/><text x="${L-5}" y="${sy(t)+4}" text-anchor="end">${opt.fmt?opt.fmt(t):t}</text>`;
+    for(let x=Math.ceil(x0/5)*5;x<=x1;x+=5)s+=`<text x="${sx(x)}" y="${H-4}" text-anchor="middle">${x}</text>`}
+  if(opt.zero)s+=`<line x1="${L}" x2="${W-6}" y1="${sy(0)}" y2="${sy(0)}" stroke="${css('--ink')}"/>`;
+  for(const r of series){s+=`<polyline points="${r.pts.map(p=>sx(p[0])+','+sy(p[1])).join(' ')}" fill="none" stroke="${r.color}" stroke-width="${r.w||2}" ${r.dash?'stroke-dasharray="4 3"':''}/>`;
+    if(opt.dots)for(const p of r.pts)s+=`<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="2.5" fill="${r.color}"><title>${p[0]}: ${opt.fmt?opt.fmt(p[1]):p[1]}</title></circle>`}
+  return s+'</svg>'}
+function bars(W,H,rows,opt={}){ // rows:[[label,total,part,line]]
+  const max=Math.max(...rows.map(r=>r[1]||0))*1.05||1,L=44,B=18,bw=(W-L-6)/rows.length,sy=v=>H-B-(v/max)*(H-B-8);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${opt.label||'chart'}">`;
+  for(const t of [0,max/2/1.05,max/1.05])s+=`<line x1="${L}" x2="${W-6}" y1="${sy(t)}" y2="${sy(t)}" stroke="${css('--rule')}"/><text x="${L-5}" y="${sy(t)+4}" text-anchor="end">${money(t)}</text>`;
+  rows.forEach((r,i)=>{const x=L+i*bw;s+=`<rect x="${x+1}" y="${sy(r[1]||0)}" width="${Math.max(1,bw-2)}" height="${H-B-sy(r[1]||0)}" fill="${css('--rule')}"/>`;
+    if(r[2]!=null)s+=`<rect x="${x+1}" y="${sy(r[2])}" width="${Math.max(1,bw-2)}" height="${H-B-sy(r[2])}" fill="${css('--neg')}"/>`;
+    s+=`<rect x="${x}" y="6" width="${bw}" height="${H-B-6}" fill="transparent"><title>${r[0]}: ${money(r[1])} paid${r[2]!=null?', '+money(r[2])+' drought':''}${r[3]!=null?', drought index '+r[3]:''}</title></rect>`;
+    if(r[0]%5==0)s+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle">${r[0]}</text>`});
+  if(opt.line){const pts=rows.map((r,i)=>r[3]==null?null:`${L+i*bw+bw/2},${H-B-(r[3]/500)*(H-B-8)}`).filter(Boolean).join(' ');s+=`<polyline points="${pts}" fill="none" stroke="${css('--c3')}" stroke-width="1.8"/>`}
+  return s+'</svg>'}
+const card=(id,kick,h2,html)=>`<section class="card" id="${id}"><div class="kick">${kick}</div><h2>${h2}</h2>${html}</section>`;
+function render(a){cur=a;const d=ALL[a];history.replaceState(null,'','#'+a);$('st').value=a;$('name').textContent=d.name;document.title='FIELDCOUNT: '+d.name;
+  $('exp3d').href='../explorer/#states='+a;
+  const C=d.census||{},c22=C['2022']||{},c17=C['2017']||{},c02=C['2002']||{};
+  const ins=(d.insurance||[]).filter(r=>r[0]>=2001),paid=ins.reduce((s,r)=>s+(r[4]||0),0),dr=ins.reduce((s,r)=>s+(r[5]||0),0),sub=ins.reduce((s,r)=>s+(r[3]||0),0);
+  $('lede').textContent=`${num(c22.farms)} farms on ${num(c22.land_in_farms)} acres sold ${money(c22.sales)} of farm products in 2022${c22.sales?`, ${(100*(c22.crop_sales||0)/c22.sales).toFixed(0)}% from crops and ${(100*(c22.livestock_sales||0)/c22.sales).toFixed(0)}% from livestock`:''}. Since 2001, federal crop insurance has paid ${money(paid)} here, ${paid?(100*dr/paid).toFixed(0):0}% of it for drought.`;
+  $('kpis').innerHTML=[['farms','Farms',num],['land_in_farms','Acres in farms',num],['sales','Products sold',money],['govt_payments','Federal payments',money],['producers','Producers',num]].map(([k,l,f])=>`<div class="kpi"><b>${f(c22[k])}</b><span>${l}, 2022 · ${chg(pct(c17[k],c22[k]))} vs 2017</span></div>`).join('');
+  let H='';
+  // farm profile
+  const yrs=Object.keys(C).sort();
+  H+=card('s-farm','Census of Agriculture','Farm profile, '+yrs[0]+' to '+yrs[yrs.length-1],`<div class="grid">${[['farms','Farms',num],['land_in_farms','Acres in farms',num],['cropland','Cropland acres',num],['sales','Products sold',money],['crop_sales','Crop sales',money],['livestock_sales','Livestock sales',money],['govt_payments','Federal payments received',money]].map(([k,l,f])=>{const pts=yrs.filter(y=>C[y][k]!=null).map(y=>[+y,C[y][k]]);if(pts.length<2)return '';const a0=pts[0],b0=pts[pts.length-1];
+    return `<div class="sm"><b>${l}</b>${line(210,70,[{pts,color:css('--acc')}],{dots:1,fmt:f,y0:0})}<small>${a0[0]}: ${f(a0[1])} → ${b0[0]}: ${f(b0[1])} ${chg(pct(a0[1],b0[1]))}</small></div>`}).join('')}</div><p class="note">Five censuses, state totals. Dollar figures are not adjusted for inflation.</p>`);
+  if(d.top_counties)H+=card('s-cty','Census of Agriculture, 2022','Top counties by farm sales',`<table><tr><th>County</th><th>Products sold</th><th>Share of state</th><th>Farms</th></tr>${d.top_counties.map(r=>`<tr><td>${r[0]}</td><td>${money(r[2])}</td><td>${c22.sales&&r[2]?(100*r[2]/c22.sales).toFixed(1)+'%':'–'}</td><td>${num(r[3])}</td></tr>`).join('')}</table>`);
+  // forecast
+  if(d.forecast&&Object.keys(d.forecast).length){const us=d.forecast_us_mae_2011||{},cols=['--acc','--neg','--c3','--mute'];const crops=Object.keys(d.forecast);
+    const rows=crops.map(c=>{const p=d.forecast[c].pts.filter(x=>x[0]>=2011);if(!p.length)return '';const mae=p.reduce((s,x)=>s+Math.abs(x[1]),0)/p.length,bias=p.reduce((s,x)=>s+x[1],0)/p.length;
+      return `<tr><td>${c} (${d.forecast[c].month[0]+d.forecast[c].month.slice(1).toLowerCase()} forecast)</td><td>${mae.toFixed(1)}%</td><td>${us[c]!=null?us[c].toFixed(1)+'%':'–'}</td><td>${bias>0?'+':''}${bias.toFixed(1)}</td><td>${p.length}</td></tr>`}).join('');
+    H+=card('s-fc','NASS forecasts','How close the first yield forecast lands',`<p class="say">The first yield forecast NASS publishes for ${d.name} each season, compared with the final yield. Above zero means the forecast was too high.</p>
+      ${line(1000,240,crops.map((c,i)=>({pts:d.forecast[c].pts,color:css(cols[i%4])})),{axis:1,zero:1,dots:1,fmt:v=>v.toFixed(0)+'%',y0:Math.min(-15,...crops.flatMap(c=>d.forecast[c].pts.map(p=>p[1]))),label:'Forecast error by year'})}
+      <div class="legend">${crops.map((c,i)=>`<span><i style="background:${css(cols[i%4])}"></i>${c}</span>`).join('')}</div>
+      <h3>Since 2011</h3><table><tr><th>Crop</th><th>Average miss, ${a}</th><th>Average miss, U.S.</th><th>Bias</th><th>Years</th></tr>${rows}</table>
+      <p class="note">State forecasts miss by more than the national one because errors across states partly cancel in the U.S. total.</p>`)}
+  // response
+  if(d.response&&Object.keys(d.response).length){const ks=Object.keys(d.response).sort((x,y)=>d.response[y].pts.length-d.response[x].pts.length);
+    H+=card('s-rr','NASS surveys','How many '+d.name+' farmers answer',`<p class="say">Response rates NASS has published for ${d.name}, with the national rate for comparison.</p><div class="grid">${ks.map(k=>{const r=d.response[k],a0=r.pts[0],b0=r.pts[r.pts.length-1];
+      return `<div class="sm"><b>${k}</b>${line(210,74,[{pts:r.us,color:css('--mute'),dash:1,w:1.5},{pts:r.pts,color:css('--neg')}],{y0:20,y1:95,x0:2009,x1:2026})}<small>${a0[0]}: ${a0[1]}% → ${b0[0]}: ${b0[1]}%</small></div>`}).join('')}</div>
+      <div class="legend" style="margin-top:8px"><span><i style="background:${css('--neg')}"></i>${d.name}</span><span><i style="background:${css('--mute')}"></i>United States (dashed)</span></div>`)}
+  // chemical use
+  if(d.chem&&Object.keys(d.chem).length){const crops=Object.keys(d.chem).sort((x,y)=>Object.keys(d.chem[y].years).length-Object.keys(d.chem[x].years).length);
+    const last=c=>{const ys=Object.keys(d.chem[c].years).sort();const y=ys[ys.length-1];return [y,d.chem[c].years[y]]};
+    const lb=v=>v==null?'–':v>=1e6?(v/1e6).toFixed(1)+'M lb':Math.round(v/1e3)+'K lb',pc=v=>v==null?'–':v.toFixed(0)+'%';
+    const rows=crops.map(c=>{const [y,v]=last(c);return `<tr><td>${c}</td><td>${y}</td><td>${pc(v.H?.[0])}</td><td>${pc(v.I?.[0])}</td><td>${pc(v.F?.[0])}</td><td>${lb(v.H?.[1])}</td></tr>`}).join('');
+    const sm=crops.slice(0,8).map(c=>{const Y=d.chem[c].years,ser=k=>Object.keys(Y).sort().filter(y=>Y[y][k]&&Y[y][k][0]!=null).map(y=>[+y,Y[y][k][0]]);
+      return `<div class="sm"><b>${c}</b>${line(210,74,[{pts:ser('H'),color:css('--acc')},{pts:ser('I'),color:css('--neg')},{pts:ser('F'),color:css('--c3')}],{y0:0,y1:100,x0:1990,x1:2025,dots:1,fmt:v=>v+'%'})}<small>${d.chem[c].top?'Most used in '+d.chem[c].top[0][3]+': '+d.chem[c].top.slice(0,3).map(t=>t[0]+' '+t[2]+'%').join(', '):''}</small></div>`}).join('');
+    H+=card('s-chem','NASS Agricultural Chemical Use','What is applied to the crops',`<p class="say">Share of each crop's acres treated in ${d.name}, from NASS chemical use surveys. Crops are surveyed in rotation, so years differ by crop.</p>
+      <div class="grid">${sm}</div><div class="legend" style="margin:8px 0"><span><i style="background:${css('--acc')}"></i>Herbicide</span><span><i style="background:${css('--neg')}"></i>Insecticide</span><span><i style="background:${css('--c3')}"></i>Fungicide</span></div>
+      <h3>Latest survey for each crop</h3><table><tr><th>Crop</th><th>Year</th><th>Herbicide</th><th>Insecticide</th><th>Fungicide</th><th>Herbicide applied</th></tr>${rows}</table>
+      <p class="note">Percent of planted (or bearing) acres receiving at least one application. Pounds are active ingredient.</p>`)}
+  // insurance
+  if(ins.length){const worst=[...ins].sort((x,y)=>(y[4]||0)-(x[4]||0))[0],prem=ins.reduce((s,r)=>s+(r[2]||0),0);
+    const hb=(rows)=>{const m=rows[0]?rows[0][1]:1;return rows.map(r=>`<div class="hbar"><span>${r[0]}</span><i style="width:${Math.max(1,100*r[1]/m)}%"></i><span>${money(r[1])}</span></div>`).join('')};
+    H+=card('s-ins','Crop insurance and drought','Drought and crop insurance, 2001 to 2025',`<p class="say">Insurance paid ${money(paid)} on ${money(prem)} of premium (loss ratio ${(paid/prem).toFixed(2)}). Taxpayers covered ${money(sub)} of that premium, ${(100*sub/prem).toFixed(0)}%. The largest year was ${worst[0]}, at ${money(worst[4])}.</p>
+      ${bars(1000,250,ins.map(r=>[r[0],r[4],r[5],r[6]]),{line:1,label:'Insurance paid by year'})}
+      <div class="legend"><span><i style="background:${css('--neg')}"></i>Paid for drought</span><span><i style="background:${css('--rule')}"></i>Other causes</span><span><i style="background:${css('--c3')};height:3px"></i>Drought severity, May to Sept (0 to 500 scale)</span></div>
+      <div class="two"><div><h3>Paid by cause</h3>${hb(d.causes||[])}</div><div><h3>Paid by crop</h3>${hb(d.crops_paid||[])}</div></div>`)}
+  // disasters
+  if(d.disasters){const sec=d.disasters.filter(r=>r[1]=='secretarial'),pres=Object.fromEntries(d.disasters.filter(r=>r[1]=='presidential').map(r=>[r[0],r[2]]));const n=d.n_counties||1;
+    H+=card('s-dis','FSA disaster designations','Counties declared disaster areas',`<p class="say">Counties in ${d.name} named in a Secretary of Agriculture disaster designation each year, as primary or neighboring counties, out of ${n}.</p>
+      <table><tr><th>Year</th><th>Counties designated</th><th>Share of state</th><th>For drought</th><th>In presidential declarations</th></tr>${sec.map(r=>`<tr><td>${r[0]}</td><td>${r[2]}</td><td>${Math.min(100,100*r[2]/n).toFixed(0)}%</td><td>${r[3]}</td><td>${pres[r[0]]??'–'}</td></tr>`).join('')}</table>
+      <p class="note">2021 secretarial designations are missing from FSA's site (its 2021 link returns the 2020 file). Presidential files start in 2017.</p>`)}
+  // districts
+  if(d.districts){const maps=[['101','1989'],['108','2003'],['113','2013'],['118','2023'],['119','2025'],['120','2027']].filter(m=>d.districts[m[0]]);const cur=d.districts['119']||[],rk=d.district_rank_119||{};
+    const nmax=Math.max(...maps.map(m=>d.districts[m[0]].length));let t='';for(let i=1;i<=nmax;i++){t+=`<tr><td>District ${i}</td>${maps.map(m=>{const r=d.districts[m[0]].find(x=>x[0]==i||(x[0]==0&&i==1));return `<td>${r?money(r[2]):'–'}</td>`}).join('')}</tr>`}
+    H+=card('s-cd','Congress','Farm economy by congressional district',`<p class="say">The 2022 farm economy divided by the current district lines (119th Congress), then by each map since 1989. Farm data are held fixed, so differences between maps come only from where the lines fall.</p>
+      <table><tr><th>District</th><th>Farms</th><th>Products sold</th><th>Rank of 435</th><th>Farmland share</th><th>Federal payments</th><th>Insurance subsidy per year</th></tr>${cur.map(r=>`<tr><td>${r[0]||'At large'}</td><td>${num(r[1])}</td><td>${money(r[2])}</td><td>${rk[r[0]]??'–'}</td><td>${r[3]!=null?Math.min(100,r[3]*100).toFixed(0)+'%':'–'}</td><td>${money(r[4])}</td><td>${money(r[5])}</td></tr>`).join('')}</table>
+      <h3>Same farms, different maps: 2022 products sold by district</h3><table><tr><th></th>${maps.map(m=>`<th>${m[1]} map</th>`).join('')}</tr>${t}</table>
+      <p class="note">Estimates: county totals are split between districts by land area. Insurance subsidy is the 2018 to 2022 yearly average.</p>`)}
+  $('body').innerHTML=H}
+fetch('states.json').then(r=>r.json()).then(A=>{ALL=A;order=Object.keys(A).sort((x,y)=>A[x].name.localeCompare(A[y].name));
+  $('st').innerHTML=order.map(a=>`<option value="${a}">${A[a].name}</option>`).join('');$('st').onchange=e=>render(e.target.value);
+  const step=k=>render(order[(order.indexOf(cur)+k+order.length)%order.length]);$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+  const h=location.hash.slice(1).toUpperCase();render(A[h]?h:'NE')});
+</script></body></html>

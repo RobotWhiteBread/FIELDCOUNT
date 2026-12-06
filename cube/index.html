@@ -20,7 +20,7 @@ h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;color:inherit;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
-<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
 
 <style>
 h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:750;text-wrap:balance;max-width:24ch}
@@ -65,6 +65,12 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid 
 .lab{display:flex;justify-content:space-between;gap:8px;white-space:nowrap}
 .hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
 .axis{position:absolute;font-size:12px;color:var(--mute);pointer-events:none}
+.read{position:absolute;z-index:2;left:12px;top:10px;background:color-mix(in srgb,var(--panel) 92%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.45;max-width:min(300px,calc(100% - 24px));pointer-events:none}
+.read b{font-size:14px}.read span{display:block}
+.views{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:calc(100% - 250px)}
+.views button{font-size:13px;min-height:34px;padding:0 8px;cursor:pointer;background:color-mix(in srgb,var(--panel) 92%,transparent)}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:700px){.views{max-width:none;left:12px;bottom:auto;top:auto;position:static;margin:8px 0 0}}
 aside{display:grid;gap:14px;align-content:start}
 .card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
 .card h2{font-size:22px;line-height:1.1;margin:0 0 6px;font-weight:700}
@@ -78,7 +84,8 @@ aside{display:grid;gap:14px;align-content:start}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:58vh}}
 </style>
 <main class="band stage">
-  <div class="fig" id="fig"><div class="hint">Drag: orbit · Right-drag: pan · Scroll: zoom</div><div class="legend" id="legend"></div></div>
+  <div class="fig" id="fig"><div class="read" id="read"><b>How to read the cube</b><span>Each small block is one commodity in one state in one year that NASS published at least one number for.</span><span>Left to right: years. Front to back: commodities, grouped by sector. Bottom to top: states, with the U.S. level at the bottom.</span><span>Gaps are things never measured or no longer measured. Hover a block for its details.</span></div>
+    <div class="views" id="views" role="group" aria-label="Camera"><button data-v="angle" aria-pressed="true">Angled</button><button data-v="front">Years by states</button><button data-v="top">Years by commodities</button><button data-v="side">Commodities by states</button></div><div class="hint">Drag: orbit · Right-drag: pan · Scroll: zoom</div><div class="legend" id="legend"></div></div>
   <aside>
     <div class="card" id="detail"><h2>Pick a cell</h2><p class="mute" style="margin:0;font-size:14px">Hover a block for the commodity, state and year, and how much NASS published there.</p></div>
     <div class="card"><h2>Published cells by year</h2><div class="bars" id="bars"></div><div class="lab mute" style="font-size:12px"><span id="y0"></span><span id="y1"></span></div></div>
@@ -125,18 +132,28 @@ const CUBE=(()=>{const P=[],N=[],I=[];const f=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,
   for(const [n,u,v] of f){const b=P.length/3;for(const [a,c] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(...[0,1,2].map(k=>(n[k]+a*u[k]+c*v[k])/2));N.push(...n)}I.push(b,b+1,b+2,b,b+2,b+3)}
   return {attributes:{POSITION:{value:new Float32Array(P),size:3},NORMAL:{value:new Float32Array(N),size:3}},indices:{value:new Uint16Array(I),size:1}}})();
 const SX=130,SY=210,SZ=80;
+const VIEW=v=>{const w=$('fig').clientWidth,z=Math.log2(w/460);const o={angle:{rotationOrbit:30,rotationX:24,zoom:z},front:{rotationOrbit:0,rotationX:2,zoom:z+0.25},top:{rotationOrbit:0,rotationX:89,zoom:z+0.1},side:{rotationOrbit:-90,rotationX:2,zoom:z+0.15}}[v];
+  return {target:[0,0,SZ/2],minZoom:-3,maxZoom:6,transitionDuration:700,...o}};
+function axes(R,ux,uy,uz){const n=sel?sel.size:D.states.length,out={yr:[],st:[],ttl:[]};
+  const step=(D.year1-D.year0)>80?20:(D.year1-D.year0)>30?10:5;
+  for(let y=Math.ceil(D.year0/step)*step;y<=D.year1;y+=step)out.yr.push({t:String(y),p:[(y-D.year0+.5)*ux-SX/2,-SY/2-8,0]});
+  const idx=sel?[...sel].sort((a,b)=>zi[a]-zi[b]):D.states.map((_,i)=>i);const every=idx.length>20?6:1;
+  idx.forEach((si,k)=>{if(k===0||k%every===0||k===idx.length-1)out.st.push({t:D.states[si]==='US'?'U.S.':D.states[si],p:[SX/2+4,-SY/2-4,((sel?zi[si]:si)+.5)*uz]})});
+  out.ttl.push({t:'Year \u2192',p:[0,-SY/2-30,0]},{t:'States \u2191 (U.S. at bottom)',p:[SX/2+4,-SY/2-4,n*uz+12]},{t:'Commodities, by sector \u2192 back',p:[-SX/2-6,SY/2+34,0]});
+  return out}
 function redraw(){pick();const R=layout(),Y=D.year1-D.year0+1,list=filtered();
   const ux=SX/Y,uy=SY/Math.max(R,1),uz=SZ/(sel?Math.max(sel.size,6):D.states.length);
   const {SimpleMeshLayer,TextLayer,COORDINATE_SYSTEM}=deck;
-  const ticks=[];for(let y=Math.ceil(D.year0/5)*5;y<=D.year1;y+=5)ticks.push({t:String(y),p:[(y-D.year0+.5)*ux-SX/2,SY/2+6,0]});
+  const A=axes(R,ux,uy,uz);
   const secs=[];let last=-1;D.commodities.forEach(([s],i)=>{if(rowOf[i]>=0&&s!==last){last=s;secs.push({t:D.sectors[s].charAt(0)+D.sectors[s].slice(1).toLowerCase(),p:[-SX/2-4,SY/2-rowOf[i]*uy,0]})}});
-  const txt=(id,data,anchor)=>new TextLayer({id,data,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,getText:d=>d.t,getPosition:d=>d.p,getSize:13,getColor:[90,102,92],getTextAnchor:anchor,getAlignmentBaseline:'center',fontFamily:'Inter, sans-serif',billboard:true,parameters:{depthCompare:'always',depthWriteEnabled:false}});
+  const dk=matchMedia('(prefers-color-scheme: dark)').matches;
+  const txt=(id,data,anchor,size=13,col)=>new TextLayer({id,data,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,getText:d=>d.t,getPosition:d=>d.p,getSize:size,getColor:col||(dk?[170,180,165]:[90,102,92]),characterSet:'auto',getTextAnchor:anchor,getAlignmentBaseline:'center',fontFamily:'Inter, sans-serif',billboard:true,parameters:{depthCompare:'always',depthWriteEnabled:false}});
   deckgl.setProps({layers:[new SimpleMeshLayer({id:'v',data:list,mesh:CUBE,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,
     getPosition:v=>[(v[2]+.5)*ux-SX/2,SY/2-(rowOf[v[0]]+.5)*uy,((sel?zi[v[1]]:v[1])+.5)*uz],
     getScale:[ux*.82,uy*.82,uz*.82],getColor:colorOf,pickable:true,
     updateTriggers:{getPosition:[st.sec,sel?[...sel].join():''],getColor:st.col,getScale:[st.sec,sel?sel.size:0]},
     material:{ambient:.55,diffuse:.6,shininess:8},onHover:i=>{if(i.object)detail(i.object)}}),
-    txt('yr',ticks,'middle'),txt('sec',secs,'end')]});
+    txt('yr',A.yr,'middle'),txt('sec',secs,'end',13,dk?[233,237,228]:[24,32,26]),txt('st',A.st,'start',11),txt('ttl',A.ttl,'middle',13,dk?[233,237,228]:[24,32,26])]});
   bars(list);legend();
   const nC=new Set(list.map(v=>v[0])).size;
   $('kpis').innerHTML=[[list.length.toLocaleString(),'published cells in view'],[nC.toLocaleString(),'commodities'],[sel?sel.size:D.states.length-1,sel?'state'+(sel.size>1?'s':'')+' shown: '+gf.label():'states (+ US level)'],[`${D.year0}–${D.year1}`,'years covered']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
@@ -154,9 +171,11 @@ async function init(){
   $('stop').innerHTML=D.stopped.length?D.stopped.map(([s,c,ser,f,l,n])=>`<li>${esc(ser)}<br><em>${f}–${l}</em> <span class="mute">${n} yrs</span></li>`).join(''):'<li class="mute">None in this build. This list fills in once the annual survey files are included.</li>';
   const {Deck,OrbitView,LightingEffect,AmbientLight,DirectionalLight}=deck;
   deckgl=new Deck({parent:$('fig'),views:new OrbitView({orbitAxis:'Z',fovy:40}),effects:[new LightingEffect({a:new AmbientLight({intensity:1}),d:new DirectionalLight({color:[255,250,235],intensity:1.3,direction:[-1,-2,-3]})})],
-    initialViewState:{target:[0,0,SZ/2],rotationOrbit:-30,rotationX:32,zoom:Math.log2($('fig').clientWidth/460),minZoom:-3,maxZoom:6},controller:true,
+    initialViewState:VIEW('angle'),controller:true,
     getTooltip:({object})=>object&&{text:`${D.commodities[object[0]][1]}\n${D.states[object[1]]} · ${D.year0+object[2]}\n${object[3]} series`,style:{font:'13px Inter,sans-serif',background:'#18201a',color:'#f2f4ee',borderRadius:'6px',padding:'6px 8px'}},layers:[]});
-  $('fig').append($('legend'));
+  $('fig').append($('legend'),$('read'),$('views'));
+  $('views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('views').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);
+    deckgl.setProps({initialViewState:VIEW(b.dataset.v)});$('read').hidden=b.dataset.v!=='angle'});
   redraw()}
 init();
 }
