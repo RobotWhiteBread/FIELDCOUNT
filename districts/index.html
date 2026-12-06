@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Farm country in the House</title>
+<meta name="description" content="Farm sales, farms and federal farm payments for every U.S. House district, every Congress since 1989, with Agriculture Committee membership and farm bill votes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: the House as a skyline of farm country, Congress after Congress.
+   PICTURE: every district a column ranked by farm sales, one row per Congress, so concentration and redistricting show as the skyline changes.
+   COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/">Forecasts</a><a href="../game/">Guess the crop</a><a href="../districts/" aria-current="page">Districts</a><a href="../foreign-land/">Foreign land</a><a href="../drought/">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;max-width:24ch}
+.lede{max-width:74ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:30px;line-height:1.1;font-weight:700}.kpi span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,button,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}@media(max-width:860px){.l3{grid-template-columns:minmax(0,1fr)}}
+.fig3{position:relative;height:clamp(440px,52vw,620px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;touch-action:none}
+.leg{position:absolute;z-index:2;left:12px;top:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:300px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px}.chips i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ramp{display:flex;height:10px;width:200px;margin:4px 0 2px}.ramp i{flex:1}.rl{display:flex;justify-content:space-between}
+.hint{position:absolute;z-index:2;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;font-size:14px}
+.card h3{font-family:Archivo,sans-serif;font-stretch:80%;font-size:22px;margin:0 0 6px}
+.side{display:grid;gap:12px;align-content:start}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 6px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td:first-child,th:first-child,td.l,th.l{text-align:left;white-space:normal}th{font-size:12px;color:var(--mute);font-weight:600}
+.scroll{overflow:auto;max-height:520px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.scroll th{position:sticky;top:0;background:var(--panel)}
+button.sort{all:unset;cursor:pointer}button.sort[data-dir=asc]::after{content:" \25B2";font-size:10px}button.sort[data-dir=desc]::after{content:" \25BC";font-size:10px}
+.cap{font-size:17px;max-width:80ch;margin:0 0 12px}.note{font-size:13px;color:var(--mute)}
+h2{font-size:28px;margin:0 0 10px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Farm country in the House</h1>
+  <p class="lede">Every U.S. House district since the 101st Congress (1989), measured by the farms inside its lines: farm sales, farms, land in farms and federal farm payments from the Census of Agriculture. Districts are redrawn every ten years, so the same land moves between districts; the skyline below shows how farm country is spread across the House, Congress by Congress.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span>districts</span></div></div>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label>Colour<span class="seg" id="col"><button data-c="share" aria-pressed="true">Share of land in farms</button><button data-c="ag" aria-pressed="false">Agriculture Committee</button><button data-c="party" aria-pressed="false">Party</button></span></label>
+    <label>Highlight a state<select id="hst"><option value="">None</option></select></label>
+    <label>Find a member<input id="who" type="search" list="names" placeholder="name" autocomplete="off"><datalist id="names"></datalist></label>
+    <label>Rows<select id="rows"><option value="map" selected>One per district map (1980s to 2020s lines)</option><option value="all">Every Congress</option></select></label>
+    <label>Districts shown<select id="topn"><option value="435">All 435</option><option value="150" selected>Top 150 by farm sales</option><option value="50">Top 50</option></select></label>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="l3">
+    <div class="fig3" id="fig"><div class="hint">Drag: turn · Right-drag: pan · Scroll: zoom · Tap a column</div><div class="leg" id="leg"></div></div>
+    <div class="side">
+      <div class="card" id="det"><h3>Tap a column</h3><p style="margin:0;color:var(--mute)">Each column is one district in one Congress. Left to right: districts ranked by farm sales, biggest first. Back to front: one row per set of district lines (or per Congress, if you choose), newest in front.</p></div>
+    </div>
+  </div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Every district, one Congress</h2>
+  <div class="ctl"><label>Congress<select id="cg"></select></label><label>Search<input id="q" type="search" placeholder="member, state" autocomplete="off"></label><button id="dl">Download (CSV)</button></div>
+  <div class="scroll"><table><thead><tr><th class="l"><button class="sort" data-k="4">Member</button></th><th class="l"><button class="sort" data-k="1">District</button></th><th class="l"><button class="sort" data-k="5">Party</button></th><th class="l"><button class="sort" data-k="6">Ag Committee</button></th><th><button class="sort" data-k="10" data-dir="desc">Farm sales</button></th><th><button class="sort" data-k="9">Farms</button></th><th><button class="sort" data-k="12">Land in farms</button></th><th><button class="sort" data-k="14">Federal farm payments</button></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note" id="tcount"></p>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Farm bill votes, by how farm-heavy the district is</h2>
+  <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Bill</th><th class="l">Question</th><th>Date</th><th>Yea</th><th>Nay</th><th>Yea, most farm-heavy quarter of districts</th><th>Yea, least farm-heavy quarter</th><th>Yea, Ag Committee members</th></tr></thead><tbody id="vb"></tbody></table></div>
+  <p class="note">"Farm-heavy" ranks districts by farm sales within each Congress and splits them into four equal groups. Votes are House roll calls from Voteview.</p>
+  <h2 style="margin-top:28px">The Agriculture Committee and farm country</h2>
+  <div class="scroll" style="max-height:none"><table><thead><tr><th class="l">Congress</th><th>Committee members</th><th>Median farm sales, members' districts</th><th>Median farm sales, all districts</th><th>Members from the 50 most farm-heavy districts</th><th>Share of U.S. farm sales in members' districts</th></tr></thead><tbody id="cb"></tbody></table></div>
+  <p class="note">Committee rosters are available from the 113th Congress (2013) on.</p>
+</div></section>
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap" style="max-width:90ch">
+  <p>How the numbers are built: county Census of Agriculture totals are split across districts by the share of each county's land (via census tracts) inside each district, using the district lines in force for each Congress (Census Bureau relationship files; UCLA district shapes for older Congresses). Each Congress uses a census close to its years: 2002 (the earliest county census in this build) for the 101st through 109th, 2007 for the 110th and 111th, 2012 for the 112th to 114th, 2017 for the 115th to 117th, and 2022 for the 118th and 119th. Comparisons across many Congresses therefore mix changes in district lines with changes in farming. Dollars are nominal. Where a seat changed hands during a Congress, the first member is shown and the others are listed. Party and committee are shown for reference only; nothing here rates a member or a party.</p>
+  <p>Sources: USDA NASS Census of Agriculture; U.S. Census Bureau; Jeffrey B. Lewis et al., United States Congressional District Shapefiles (UCLA); unitedstates/congress-legislators; Voteview. This product uses USDA NASS data but is not endorsed or certified by NASS.</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEQ=[[247,244,226],[230,232,190],[205,222,160],[168,207,135],[124,188,113],[82,160,96],[46,128,80],[22,96,64],[8,64,46]];
+const PARTY={R:[200,60,55],D:[45,95,175],I:[140,140,140],L:[140,140,140]};
+const ord=n=>{const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
+const yrs=c=>`${1789+2*(c-1)}–${1789+2*(c-1)+2}`;
+const money=m=>m>=1000?'$'+(m/1000).toFixed(m>=10000?1:2)+'B':'$'+Math.round(m).toLocaleString()+'M';
+let D,R=[],deckgl,cur=[];const MAPS=[101,103,108,113,118];const MAPN={101:'1980s lines',103:'1990s lines',108:'2000s lines',113:'2010s lines',118:'2020s lines'};
+const st={rows:'map',c:'share',hst:'',who:'',topn:150,pin:null,cg:null,sk:10,sd:'desc',q:''};
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function colOf(r){if(st.c==='ag')return r[6]?[46,128,80]:(dark()?[80,86,78]:[205,208,200]);if(st.c==='party')return PARTY[r[5]]||[140,140,140];
+  const s=r[12]??0;return SEQ[Math.max(0,Math.min(8,Math.floor(s/0.8*9)))]}
+function draw(refit){const C=deck.COORDINATE_SYSTEM.CARTESIAN,all=[...new Set(R.map(r=>r[0]))].sort((a,b)=>a-b),cgs=st.rows==='map'?MAPS.filter(c=>all.includes(c)):all;
+  const DX=st.topn>200?5:st.topn>60?8:16,DY=st.rows==='map'?110:34,X=k=>(k-st.topn/2)*DX,Y=i=>(i-(cgs.length-1)/2)*-DY,HZ=st.topn>60?26:40;
+  cur=[];for(const [i,c] of cgs.entries()){const rs=R.filter(r=>r[0]===c).sort((a,b)=>b[10]-a[10]).slice(0,st.topn);rs.forEach((r,k)=>cur.push({r,pos:[X(k),Y(i)],h:Math.sqrt(Math.max(0,r[10]))*HZ/10}))}
+  const hit=r=>(st.hst&&r[2]===st.hst)||(st.who&&r[4].toLowerCase().includes(st.who))||(st.pin&&r[1]===st.pin[1]&&r[0]===st.pin[0]);const any=!!(st.hst||st.who);
+  const ink=dark()?[233,237,228]:[24,32,26],mute=dark()?[154,165,150]:[91,102,92];
+  const lab=cgs.map((c,i)=>({p:[X(-3),Y(i),0],t:st.rows==='map'?MAPN[c]+', '+ord(c)+' Congress':ord(c)+' ('+(1789+2*(c-1))+')'})),tk=[1,50,100,150,200,300,400].filter(k=>k<=st.topn).map(k=>({p:[X(k-1),Y(0)+DY*1.1,0],t:'#'+k}));
+  deckgl.setProps({layers:[new deck.ColumnLayer({id:'d',data:cur,coordinateSystem:C,diskResolution:4,angle:45,radius:DX*.4,extruded:true,pickable:true,getPosition:d=>d.pos,getElevation:d=>d.h,
+      getFillColor:d=>{const c=colOf(d.r);return any&&!hit(d.r)?[...c,45]:c},material:{ambient:.6,diffuse:.55,shininess:10},updateTriggers:{getFillColor:[st.c,st.hst,st.who,st.pin&&st.pin.join()]},
+      onClick:i=>{if(i.object){st.pin=[i.object.r[0],i.object.r[1]];detail(i.object.r)}}}),
+    new deck.TextLayer({id:'l',data:lab,coordinateSystem:C,getPosition:d=>d.p,getText:d=>d.t,getSize:st.rows==='map'?13:11,getColor:st.rows==='map'?ink:mute,getTextAnchor:'end',fontFamily:'Inter, sans-serif',parameters:{depthCompare:'always'}}),
+    new deck.TextLayer({id:'t',data:tk,coordinateSystem:C,getPosition:d=>d.p,getText:d=>d.t,getSize:11,getColor:mute,fontFamily:'Inter, sans-serif',parameters:{depthCompare:'always'}})]});
+  if(refit){const w=$('fig').clientWidth,span=st.topn*DX+120;deckgl.setProps({initialViewState:{target:[-st.topn*DX*0.13,-st.topn*DX*0.03,60],rotationOrbit:-8,rotationX:st.rows==='map'?48:52,zoom:Math.log2(w/(span*1.42)),minZoom:-3,maxZoom:6,transitionDuration:500}})}
+  legend();caption(cgs)}
+function legend(){let h='<b>Column:</b> one district in one Congress<br><b>Height:</b> farm sales (square-root scale)<br>';
+  if(st.c==='share')h+=`<b>Colour:</b> share of the district's land in farms<div class="ramp">${SEQ.map(c=>`<i style="background:rgb(${c})"></i>`).join('')}</div><div class="rl"><span>0%</span><span>80% or more</span></div>`;
+  else if(st.c==='ag')h+='<div class="chips"><span><i style="background:rgb(46,128,80)"></i>Agriculture Committee member</span><span><i style="background:rgb(205,208,200)"></i>Not a member, or roster not available</span></div>';
+  else h+='<div class="chips"><span><i style="background:rgb(200,60,55)"></i>Republican</span><span><i style="background:rgb(45,95,175)"></i>Democrat</span><span><i style="background:rgb(140,140,140)"></i>Other</span></div>';
+  $('leg').innerHTML=h}
+function caption(cgs){const last=cgs[cgs.length-1],first=cgs[0];const S=(D.summary||[]).reduce((o,r)=>(o[r.congress]=r,o),{});
+  const a=S[first],b=S[last];if(!a||!b){$('cap').textContent='';return}
+  $('cap').textContent=`In the ${ord(first)} Congress, ${a.districts_for_half_of_sales} districts held half of all U.S. farm sales and ${a.districts_1b_sales} had $1 billion or more. In the ${ord(last)}, it takes ${b.districts_for_half_of_sales} districts to reach half, and ${b.districts_1b_sales} have $1 billion or more. Those two use different censuses (2002 and 2022) as well as different district lines, and dollars are nominal.`;
+  $('kpis').innerHTML=[[R.length.toLocaleString(),'district-Congress records'],[`${ord(first)}–${ord(last)}`,`Congresses, ${1789+2*(first-1)} to ${1789+2*(last-1)+2}`],[b.districts_for_half_of_sales,`districts that hold half of U.S. farm sales, ${ord(last)} Congress`],['$'+b.top_district_sales_b+'B',`farm sales in the top district, ${ord(last)} Congress`]].map(([x,y])=>`<div class="kpi"><b>${esc(x)}</b><span>${esc(y)}</span></div>`).join('')}
+function detail(r){const hist=R.filter(x=>x[4]===r[4]).sort((a,b)=>a[0]-b[0]);
+  $('det').innerHTML=`<h3>${esc(r[2])}-${r[3]||'at large'}, ${ord(r[0])} Congress</h3><p style="margin:0 0 6px;color:var(--mute)">${esc(yrs(r[0]))} · ${esc(r[4])} (${esc(r[5]||'?')})${r[6]?' · Agriculture Committee'+(r[7]&&r[7]!=='Member'?', '+esc(r[7]):''):''}${r[15].length?'<br>Also served: '+esc(r[15].join(', ')):''}</p>
+  <table><tr><td class="l">Farm sales</td><td>${money(r[10])}</td></tr><tr><td class="l">Rank among 435</td><td>${r[13]??'–'}</td></tr><tr><td class="l">Farms</td><td>${r[9].toLocaleString()}</td></tr><tr><td class="l">Land in farms</td><td>${(r[11]*1000).toLocaleString()} acres</td></tr><tr><td class="l">Share of land in farms</td><td>${r[12]!=null?Math.round(r[12]*100)+'%':'–'}</td></tr><tr><td class="l">Federal farm payments</td><td>${money(r[14])}</td></tr><tr><td class="l">Census used</td><td>${r[8]}</td></tr></table>
+  ${hist.length>1?`<p class="note" style="margin:8px 0 2px">${esc(r[4])} in every Congress served (district lines change):</p><table>${hist.map(h=>`<tr><td class="l">${ord(h[0])}</td><td>${esc(h[2])}-${h[3]||'AL'}</td><td>${money(h[10])}</td></tr>`).join('')}</table>`:''}`}
+function table(){const c=+st.cg,q=st.q.toLowerCase(),k=st.sk,dir=st.sd==='asc'?1:-1;const rs=R.filter(r=>r[0]===c&&(!q||(r[4]+' '+r[2]+'-'+r[3]).toLowerCase().includes(q)))
+  .sort((a,b)=>{const x=a[k],y=b[k];return (typeof x==='number'||typeof y==='number'?(x??-1)-(y??-1):String(x).localeCompare(String(y)))*dir});
+  $('tb').innerHTML=rs.map(r=>`<tr><td class="l">${esc(r[4])}</td><td class="l">${esc(r[2])}-${r[3]||'AL'}</td><td class="l">${esc(r[5])}</td><td class="l">${r[6]?'Yes'+(r[7]&&r[7]!=='Member'?', '+esc(r[7]):''):''}</td><td>${money(r[10])}</td><td>${r[9].toLocaleString()}</td><td>${r[12]!=null?Math.round(r[12]*100)+'%':'–'}</td><td>${money(r[14])}</td></tr>`).join('');
+  $('tcount').textContent=`${rs.length} districts, ${ord(c)} Congress (${yrs(c)}). Farm figures from the ${rs[0]?rs[0][8]:''} Census of Agriculture.`;cur.tbl=rs}
+fetch('districts.json').then(r=>r.json()).then(d=>{D=d;R=d.rows;
+  const cgs=[...new Set(R.map(r=>r[0]))].sort((a,b)=>b-a);st.cg=cgs[0];$('cg').innerHTML=cgs.map(c=>`<option value="${c}">${ord(c)} (${yrs(c)})</option>`).join('');
+  $('hst').innerHTML+=[...new Set(R.map(r=>r[2]))].sort().map(s=>`<option>${s}</option>`).join('');
+  $('names').innerHTML=[...new Set(R.map(r=>r[4]))].sort().map(n=>`<option value="${esc(n)}">`).join('');
+  $('col').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('col').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st.c=b.dataset.c;draw(false)};
+  $('hst').onchange=e=>{st.hst=e.target.value;draw(false)};$('who').oninput=e=>{st.who=e.target.value.trim().toLowerCase();draw(false);const m=R.filter(r=>r[4].toLowerCase()===st.who).sort((a,b)=>b[0]-a[0])[0];if(m)detail(m)};
+  $('topn').onchange=e=>{st.topn=+e.target.value;draw(true)};$('rows').onchange=e=>{st.rows=e.target.value;draw(true)};
+  $('cg').onchange=e=>{st.cg=e.target.value;table()};$('q').oninput=e=>{st.q=e.target.value;table()};
+  document.querySelector('thead').addEventListener('click',e=>{const b=e.target.closest('button.sort');if(!b)return;const k=+b.dataset.k;st.sd=st.sk===k?(st.sd==='asc'?'desc':'asc'):([9,10,12,14].includes(k)?'desc':'asc');st.sk=k;for(const x of document.querySelectorAll('button.sort'))if(x===b)x.dataset.dir=st.sd;else delete x.dataset.dir;table()});
+  $('dl').onclick=()=>{const L=[D.cols.slice(0,15).join(',')];for(const r of cur.tbl)L.push(r.slice(0,15).map(v=>typeof v==='string'?'"'+v.replace(/"/g,'""')+'"':v??'').join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'}));a.download='districts_'+st.cg+'.csv';a.click()};
+  $('vb').innerHTML=(d.votes||[]).map(v=>`<tr><td class="l">${esc(v.bill)}</td><td class="l">${esc(v.question)}</td><td>${esc(v.date)}</td><td>${esc(v.yea)}</td><td>${esc(v.nay)}</td><td>${v.yea_pct_most_farm_quarter?esc(v.yea_pct_most_farm_quarter)+'%':'–'}</td><td>${v.yea_pct_least_farm_quarter?esc(v.yea_pct_least_farm_quarter)+'%':'–'}</td><td>${v.yea_pct_ag_committee?esc(v.yea_pct_ag_committee)+'%':'–'}</td></tr>`).join('');
+  $('cb').innerHTML=(d.committee||[]).filter(c=>+c.committee_members>0).map(c=>`<tr><td class="l">${ord(+c.congress)}</td><td>${esc(c.committee_members)}</td><td>$${esc(c.committee_median_district_sales_m)}M</td><td>$${esc(c.house_median_district_sales_m)}M</td><td>${esc(c.committee_members_in_top50_farm_districts)}</td><td>${esc(c.pct_of_farm_sales_in_committee_districts)}%</td></tr>`).join('');
+  deckgl=new deck.DeckGL({container:$('fig'),views:new deck.OrbitView({orbitAxis:'Z',orthographic:true}),controller:true,
+    effects:[new deck.LightingEffect({a:new deck.AmbientLight({intensity:1}),d:new deck.DirectionalLight({color:[255,250,235],intensity:1.2,direction:[-1,-2,-3]})})],initialViewState:{target:[0,0,0],rotationOrbit:-14,rotationX:40,zoom:0},
+    getTooltip:({object:o})=>o&&o.r?{text:`${o.r[2]}-${o.r[3]||'AL'}, ${ord(o.r[0])} Congress\n${o.r[4]} (${o.r[5]})\nFarm sales ${money(o.r[10])}, rank ${o.r[13]}`}:null,layers:[]});
+  $('fig').append($('leg'));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw(false));draw(true);table()});
+}
+</script>
+</body></html>

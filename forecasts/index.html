@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: How the crop forecast moved</title>
+<meta name="description" content="Every USDA NASS crop forecast as first published, 1995 to today, set against the final number, by crop, state, year and month.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: the season as a landscape: each forecast is a post standing above or sunk below the final number.
+   PICTURE: years across, report months front to back, columns rising when the forecast was too high and sinking when too low.
+   COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/" aria-current="page">Forecasts</a><a href="../game/">Guess the crop</a><a href="../districts/">Districts</a><a href="../foreign-land/">Foreign land</a><a href="../drought/">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;max-width:24ch}
+.lede{max-width:72ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:30px;line-height:1.1;font-weight:700}
+.kpi span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}@media(max-width:860px){.l3{grid-template-columns:minmax(0,1fr)}}
+.fig3{position:relative;height:clamp(440px,52vw,620px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;touch-action:none}
+.leg{position:absolute;z-index:2;left:12px;top:10px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:300px}
+.ramp{display:flex;height:10px;width:220px;margin:4px 0 2px}.ramp i{flex:1}.rl{display:flex;justify-content:space-between}
+.hint{position:absolute;z-index:2;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;font-size:14px}
+.card h3{font-family:Archivo,sans-serif;font-stretch:80%;font-size:22px;margin:0 0 6px}
+.card table{width:100%;border-collapse:collapse}.card td,.card th{padding:3px 4px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}.card td:first-child,.card th:first-child{text-align:left}
+.card th{font-size:12px;color:var(--mute);font-weight:600}
+.side{display:grid;gap:12px;align-content:start}
+.cap{font-size:17px;max-width:80ch;margin:0 0 12px}
+.note{font-size:13px;color:var(--mute)}
+.hi{color:var(--neg)}.lo{color:light-dark(#2b5aa0,#8fb4ec)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>How the crop forecast moved</h1>
+  <p class="lede">Each month from May to November, USDA's National Agricultural Statistics Service publishes a forecast of the harvest. Here is every one of those forecasts exactly as first published, 1995 to today, set against the number NASS settled on after harvest. Red columns rising above the grid mean the forecast was too high; blue columns hanging below it mean it was too low.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span>forecasts</span></div></div>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label>Crop<select id="crop"></select></label>
+    <label>Where<select id="st"></select></label>
+    <label>Measure<span class="seg" id="ms"><button data-m="1" aria-pressed="true">Yield</button><button data-m="2" aria-pressed="false">Production</button><button data-m="0" aria-pressed="false">Area harvested</button></span></label>
+    <button id="dl">Download this view (CSV)</button>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="l3">
+    <div class="fig3" id="fig"><div class="hint">Drag: turn · Right-drag: pan · Scroll: zoom · Tap a column</div><div class="leg" id="leg"></div></div>
+    <div class="side">
+      <div class="card" id="det"><h3>Tap a column</h3><p style="margin:0;color:var(--mute)">See that season's path from the first forecast to the final.</p></div>
+      <div class="card"><h3>Average miss by month</h3><table id="bym"></table><p class="note" style="margin:6px 0 0">Average of the absolute difference from the final, all years shown.</p></div>
+    </div>
+  </div>
+  <p class="note" id="foot"></p>
+</div></section>
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap" style="max-width:90ch">
+  <p>Forecasts: read from the text of each Crop Production report on the USDA ESMIS archive (Cornell and NAL), as first published, 1995 on. Finals: NASS Quick Stats, marketing-year values as NASS carries them today, revisions included. A missing month means no report was issued (for example October 2025, during the federal shutdown) or that crop is not forecast that month. States appear when NASS forecast them; small states are often folded into "Other States". Checked: the U.S. August corn and soybean yields match Quick Stats's August forecast series in every year compared.</p>
+  <p>This product uses USDA NASS data but is not endorsed or certified by NASS.</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MON={5:'May',6:'June',7:'July',8:'August',9:'September',10:'October',11:'November'};
+const DIV=[[33,102,172],[67,147,195],[146,197,222],[209,229,240],[236,236,230],[253,219,199],[244,165,130],[214,96,77],[178,24,43]];
+const CROPN={"CORN, GRAIN":"Corn for grain","SOYBEANS":"Soybeans","SORGHUM, GRAIN":"Sorghum for grain","WHEAT, WINTER":"Winter wheat","WHEAT, SPRING, (EXCL DURUM)":"Other spring wheat","WHEAT, DURUM":"Durum wheat","WHEAT":"All wheat","BARLEY":"Barley","OATS":"Oats"};
+const SN={US:'United States',AL:'Alabama',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',DE:'Delaware',FL:'Florida',GA:'Georgia',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',MD:'Maryland',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',ME:'Maine',VT:'Vermont',NH:'New Hampshire',MA:'Massachusetts',CT:'Connecticut',RI:'Rhode Island',AK:'Alaska',HI:'Hawaii'};
+const MLAB=['area harvested','yield','production'],UNIT=['1,000 acres','bu/acre','1,000 bu'];
+let D,deckgl,cur=[];const st={crop:'CORN, GRAIN',st:'US',m:1,pin:null};
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const fmt=(v,m)=>v==null?'–':m===1?v.toFixed(1):Math.round(v).toLocaleString();
+function rows(){const S=(D.crops[st.crop]||{})[st.st]||{};const out=[];
+  for(const [y,d] of Object.entries(S)){if(!d.f||d.f[st.m]==null)continue;for(const [m,v] of Object.entries(d.m)){if(v[st.m]==null)continue;out.push({y:+y,m:+m,v:v[st.m],fin:d.f[st.m],rel:v[3],pct:(v[st.m]/d.f[st.m]-1)*100})}}
+  return out}
+function draw(refit){cur=rows();const C=deck.COORDINATE_SYSTEM.CARTESIAN;if(!cur.length){deckgl.setProps({layers:[]});$('cap').textContent='No forecasts with a final for this choice.';$('bym').innerHTML='';return}
+  const ys=[...new Set(cur.map(r=>r.y))].sort((a,b)=>a-b),ms=[...new Set(cur.map(r=>r.m))].sort((a,b)=>a-b);
+  const DX=28,DY=60,y0=ys[0],y1=ys[ys.length-1],X=y=>(y-(y0+y1)/2)*DX,Y=m=>(ms.indexOf(m)-(ms.length-1)/2)*-DY;
+  const amax=Math.max(1,...cur.map(r=>Math.abs(r.pct))),cap=Math.max(2,Math.ceil(Math.min(amax,st.m===1?12:20))),HZ=120/cap;
+  const col=p=>DIV[Math.max(0,Math.min(8,Math.round(p/cap*4)+4))];
+  const ink=dark()?[233,237,228]:[24,32,26],mute=dark()?[154,165,150]:[91,102,92];
+  const floor=[[X(y0)-DX,Y(ms[0])+DY*.6,0],[X(y1)+DX,Y(ms[0])+DY*.6,0],[X(y1)+DX,Y(ms[ms.length-1])-DY*.6,0],[X(y0)-DX,Y(ms[ms.length-1])-DY*.6,0]];
+  const ticks=ys.filter(y=>y%5===0||y===y0||y===y1).map(y=>({p:[X(y),Y(ms[0])+DY*.95,0],t:String(y)}));
+  const mlab=ms.map(m=>({p:[X(y1)+DX*1.3,Y(m),0],t:MON[m]}));
+  const grid=ms.map(m=>[[X(y0)-DX*.6,Y(m),0],[X(y1)+DX*.6,Y(m),0]]).concat(ys.filter(y=>y%5===0).map(y=>[[X(y),Y(ms[0])+DY*.5,0],[X(y),Y(ms[ms.length-1])-DY*.5,0]]));
+  const layers=[new deck.PathLayer({id:'grid',data:grid,coordinateSystem:C,getPath:d=>d,getColor:dark()?[90,100,88,200]:[170,178,165,220],getWidth:1,widthUnits:'pixels'}),
+    new deck.ColumnLayer({id:'cols',data:cur,coordinateSystem:C,diskResolution:4,angle:45,radius:Math.min(DX,DY)*.4,extruded:true,pickable:true,
+      getPosition:r=>[X(r.y),Y(r.m),r.pct<0?Math.max(-cap,r.pct)*HZ:0],getElevation:r=>Math.max(.4,Math.min(cap,Math.abs(r.pct))*HZ),
+      getFillColor:r=>st.pin&&st.pin!==r.y?[...col(r.pct),70]:col(r.pct),material:{ambient:.6,diffuse:.55,shininess:12},updateTriggers:{getFillColor:[st.pin,st.m,st.crop,st.st]},
+      onClick:i=>{if(i.object){st.pin=st.pin===i.object.y?null:i.object.y;detail(i.object.y);draw(false)}}}),
+    new deck.TextLayer({id:'yt',data:ticks,coordinateSystem:C,getPosition:d=>d.p,getText:d=>d.t,getSize:12,getColor:mute,fontFamily:'Inter, sans-serif',parameters:{depthCompare:'always'}}),
+    new deck.TextLayer({id:'mt',data:mlab,coordinateSystem:C,getPosition:d=>d.p,getText:d=>d.t,getSize:13,getColor:ink,getTextAnchor:'start',fontFamily:'Inter, sans-serif',parameters:{depthCompare:'always'}})];
+  deckgl.setProps({layers});
+  if(refit){const w=$('fig').clientWidth,span=(y1-y0+4)*DX;deckgl.setProps({initialViewState:{target:[DX*2,0,0],rotationOrbit:-20,rotationX:42,zoom:Math.log2(w/(span*1.25)),minZoom:-3,maxZoom:5,transitionDuration:500}})}
+  $('leg').innerHTML=`<b>Column:</b> one forecast, ${esc(MLAB[st.m])}<br><b>Height:</b> percent above (up) or below (down) the final<div class="ramp">${DIV.map(c=>`<i style="background:rgb(${c})"></i>`).join('')}</div><div class="rl"><span>${cap}% too low</span><span>${cap}% too high</span></div>`;
+  summary(ys,ms)}
+function summary(ys,ms){const by={};for(const r of cur)(by[r.m]??=[]).push(Math.abs(r.pct));
+  $('bym').innerHTML='<tr><th>Report</th><th>Years</th><th>Average miss</th></tr>'+ms.map(m=>`<tr><td>${MON[m]}</td><td>${by[m].length}</td><td>${(by[m].reduce((a,b)=>a+b,0)/by[m].length).toFixed(2)}%</td></tr>`).join('');
+  const first=ms[0],fr=cur.filter(r=>r.m===first),worst=fr.slice().sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct))[0];
+  const early=fr.filter(r=>r.y<2010),late=fr.filter(r=>r.y>=2010),avg=a=>a.reduce((s,r)=>s+Math.abs(r.pct),0)/a.length;
+  let t=`${CROPN[st.crop]}, ${SN[st.st]||st.st}, ${MLAB[st.m]}: ${cur.length} forecasts over ${ys.length} seasons. The first forecast of the season (${MON[first]}) missed the final by ${avg(fr).toFixed(1)}% on average.`;
+  if(early.length>=4&&late.length>=4)t+=` Before 2010 the ${MON[first]} miss averaged ${avg(early).toFixed(1)}%; since 2010, ${avg(late).toFixed(1)}%.`;
+  if(worst)t+=` Biggest ${MON[first]} miss: ${worst.y}, ${fmt(worst.v,st.m)} against a final of ${fmt(worst.fin,st.m)} (${worst.pct>0?'+':''}${worst.pct.toFixed(1)}%).`;
+  $('cap').textContent=t;
+  const all=cur.filter(r=>r.m===first);$('kpis').innerHTML=[[String(Object.values(D.crops).reduce((s,c)=>s+Object.values(c).reduce((a,ys)=>a+Object.values(ys).reduce((b,d)=>b+Object.keys(d.m).length,0),0),0).toLocaleString()),'forecasts as first published, all crops and states'],[`${ys[0]}–${ys[ys.length-1]}`,'seasons'],[`${avg(all).toFixed(1)}%`,`average ${MON[first]} miss, ${CROPN[st.crop].toLowerCase()}, ${SN[st.st]||st.st}`]].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+function detail(y){const d=D.crops[st.crop][st.st][String(y)];const ms=Object.keys(d.m).map(Number).sort((a,b)=>a-b);
+  const pts=ms.map(m=>[m,d.m[m][st.m]]).filter(p=>p[1]!=null),fin=d.f[st.m];const lo=Math.min(fin,...pts.map(p=>p[1])),hi=Math.max(fin,...pts.map(p=>p[1])),pad=(hi-lo)*.15||1;
+  const W=290,H=110,X=i=>14+i/(Math.max(1,pts.length))*(W-40),Y=v=>H-12-(v-lo+pad)/(hi-lo+2*pad)*(H-24);
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Forecast path for ${y}"><line x1="10" x2="${W-6}" y1="${Y(fin)}" y2="${Y(fin)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".6"/><text x="${W-6}" y="${Y(fin)-4}" text-anchor="end" font-size="11" fill="currentColor">final ${fmt(fin,st.m)}</text><polyline fill="none" stroke="#d6604d" stroke-width="2" points="${pts.map((p,i)=>X(i)+','+Y(p[1])).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p[1])}" r="3.5" fill="#d6604d"/><text x="${X(i)}" y="${H-1}" text-anchor="middle" font-size="10" fill="currentColor">${MON[p[0]].slice(0,3)}</text>`).join('')}</svg>`;
+  $('det').innerHTML=`<h3>${y}: ${esc(CROPN[st.crop])}, ${esc(SN[st.st]||st.st)}</h3>${svg}<table><tr><th>Report</th><th>Released</th><th>${esc(MLAB[st.m])}</th><th>vs final</th></tr>${ms.map(m=>{const v=d.m[m][st.m];const p=v!=null?(v/fin-1)*100:null;return `<tr><td>${MON[m]}</td><td>${esc(d.m[m][3])}</td><td>${fmt(v,st.m)}</td><td class="${p>0?'hi':'lo'}">${p==null?'–':(p>0?'+':'')+p.toFixed(1)+'%'}</td></tr>`}).join('')}<tr><td><b>Final</b></td><td></td><td><b>${fmt(fin,st.m)}</b></td><td></td></tr></table><p class="note" style="margin:6px 0 0">Units: ${UNIT[st.m]}.</p>`}
+function fillStates(){const S=D.crops[st.crop]||{};const ks=Object.keys(S).sort((a,b)=>(b==='US')-(a==='US')||(SN[a]||a).localeCompare(SN[b]||b));if(!S[st.st])st.st='US';
+  $('st').innerHTML=ks.map(k=>`<option value="${k}"${k===st.st?' selected':''}>${esc(SN[k]||k)}</option>`).join('')}
+function csv(){const L=[['crop','state','year','report_month','release_date','measure','forecast','final','pct_from_final']];for(const r of cur.slice().sort((a,b)=>a.y-b.y||a.m-b.m))L.push(['"'+st.crop+'"',st.st,r.y,r.m,r.rel,MLAB[st.m],r.v,r.fin,r.pct.toFixed(3)]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.map(l=>l.join(',')).join('\n')],{type:'text/csv'}));a.download=`forecasts_${st.crop.replace(/\W+/g,'_')}_${st.st}.csv`;a.click()}
+function hash(){history.replaceState(null,'','#'+new URLSearchParams({crop:st.crop,st:st.st,m:st.m}))}
+fetch('forecast_paths.json').then(r=>r.json()).then(d=>{D=d;const h=new URLSearchParams(location.hash.slice(1));if(h.get('crop')&&D.crops[h.get('crop')])st.crop=h.get('crop');if(h.get('st'))st.st=h.get('st');if(h.get('m'))st.m=+h.get('m');
+  $('crop').innerHTML=Object.keys(CROPN).filter(k=>D.crops[k]).map(k=>`<option value="${k}"${k===st.crop?' selected':''}>${CROPN[k]}</option>`).join('');fillStates();
+  for(const b of $('ms').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.m===st.m);
+  $('crop').onchange=e=>{st.crop=e.target.value;st.pin=null;fillStates();hash();draw(true)};$('st').onchange=e=>{st.st=e.target.value;st.pin=null;hash();draw(true)};
+  $('ms').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('ms').querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st.m=+b.dataset.m;hash();draw(true);if(st.pin)detail(st.pin)};
+  $('dl').onclick=csv;
+  $('foot').textContent='Columns are capped at the scale shown in the key; the exact percent is in the tap-for-detail table and the download.';
+  deckgl=new deck.DeckGL({container:$('fig'),views:new deck.OrbitView({orbitAxis:'Z',orthographic:true}),controller:true,
+    effects:[new deck.LightingEffect({a:new deck.AmbientLight({intensity:1}),d:new deck.DirectionalLight({color:[255,250,235],intensity:1.2,direction:[-1,-2,-3]})})],
+    initialViewState:{target:[0,0,0],rotationOrbit:-20,rotationX:42,zoom:0},
+    getTooltip:({object:o})=>o&&o.y?{text:`${MON[o.m]} ${o.y} forecast: ${fmt(o.v,st.m)}\nFinal: ${fmt(o.fin,st.m)} (${o.pct>0?'+':''}${o.pct.toFixed(1)}%)`}:null,layers:[]});
+  $('fig').append($('leg'));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw(false));draw(true);detail(Math.max(...cur.map(r=>r.y)))});
+}
+</script>
+</body></html>

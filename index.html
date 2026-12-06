@@ -27,7 +27,7 @@ nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max
 nav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}
 nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
 </style>
-<nav><b>FIELDCOUNT</b><a href="explorer/">County explorer</a><a href="cube/">Coverage cube</a><a href="response-rates/">Response rates</a><a href="studies/">Studies</a><a href="states/">State reports</a><a href="ers/">ERS catalog</a><a href="about.html">About and sources</a></nav>
+<nav><b><a href="./">FIELDCOUNT</a></b><a href="explorer/">County explorer</a><a href="cube/">Coverage cube</a><a href="response-rates/">Response rates</a><a href="forecasts/">Forecasts</a><a href="game/">Guess the crop</a><a href="districts/">Districts</a><a href="foreign-land/">Foreign land</a><a href="drought/">Drought</a><a href="studies/">Studies</a><a href="states/">State reports</a><a href="ers/">ERS catalog</a><a href="about.html">About</a></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -39,7 +39,7 @@ h1{font-size:clamp(36px,5.2vw,52px);line-height:1.05;margin:0 0 14px;font-weight
 <header class="band"><div class="wrap hero">
   <div>
     <h1>USDA farm statistics you can walk around in</h1>
-    <p class="lede">Two 3D views built from the public bulk files of the USDA National Agricultural Statistics Service. One raises every U.S. county by what it farms. The other shows what USDA measures, where, and for how long, including what it has stopped counting.</p>
+    <p class="lede">3D views built from public USDA files: NASS surveys and censuses, Farm Service Agency disclosures, crop insurance and ERS data. Raise every county by what it farms, follow a crop forecast month by month, test your own call against USDA, and see what USDA measures and what it has stopped counting.</p>
   </div>
   <svg class="art" id="art" viewBox="0 0 560 360" role="img" aria-label="Isometric block of county columns of varying heights"></svg>
 </div></header>
@@ -57,6 +57,11 @@ h1{font-size:clamp(36px,5.2vw,52px);line-height:1.05;margin:0 0 14px;font-weight
   <a class="plate" href="explorer/"><h2>County explorer</h2><p>3,078 counties from five Censuses of Agriculture, 2002 to 2022. Choose any of 22 measures for height and colour: sales, net income, cattle, corn, irrigation, federal payments, producer age. Switch to five-year change or per square mile.</p><span>Open the explorer →</span></a>
   <a class="plate" href="cube/"><h2>Coverage cube</h2><p>Every commodity, state and year in Quick Stats as a lit cell. Slice by sector or state, colour by how much is withheld or whether county detail exists, and see the series that went dark.</p><span>Open the cube →</span></a>
   <a class="plate" href="response-rates/"><h2>Response rates</h2><p>How many farmers answer each USDA survey, year by year. Every rate NASS has published in its quality-measures reports, in one open table with a link to each source document and a CSV to download.</p><span>See the response rates →</span></a>
+  <a class="plate" href="forecasts/"><h2>Forecast paths</h2><p>Every monthly Crop Production forecast since 2010, read from the reports themselves, set against the final number. Columns rise where NASS forecast too high and drop where it forecast too low, month by month, crop by crop, state by state.</p><span>See the forecast paths →</span></a>
+  <a class="plate" href="game/"><h2>Guess the crop</h2><p>See what a trader saw before the August report: crop condition, last year's yield and the trend. Make your call, then see how you did against NASS's first forecast, the trend line and a simple condition model.</p><span>Play a round →</span></a>
+  <a class="plate" href="districts/"><h2>Congressional districts</h2><p>Farm sales, farmland and federal farm payments for every House district from the 101st to the 119th Congress, with Agriculture Committee membership and farm bill votes, shown the same way for every member.</p><span>Open the districts →</span></a>
+  <a class="plate" href="foreign-land/"><h2>Foreign-held land</h2><p>USDA's AFIDA disclosures, 2010 to 2024, added up by county: how many acres foreign holders report, what the land is used for and which countries hold it. No owner names.</p><span>Open the map →</span></a>
+  <a class="plate" href="drought/"><h2>Drought and crop insurance</h2><p>Initial findings, under review: crop insurance indemnities paid for drought, county by county since 2001, set against the U.S. Drought Monitor.</p><span>Open the drought view →</span></a>
   <a class="plate" href="studies/"><h2>Studies</h2><p>Initial findings, under review: how close the first crop forecast lands to the final number, how fast farmers are dropping out of USDA surveys, and how crop insurance drought payments line up with the drought map.</p></a>
   <a class="plate" href="states/"><h2>State reports</h2><p>One page per state: census trends, top counties, forecast accuracy, response rates, chemical use, drought and insurance, disaster designations and congressional districts. Print or save any state as a PDF.</p></a>
   <a class="plate" href="ers/"><h2>ERS data catalog</h2><p>Every Economic Research Service data product and file in one searchable list, with the sheets and column names inside each file, so you can find the right table before you download it.</p><span>Browse the catalog →</span></a>

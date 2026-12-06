@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Guess the crop</title>
+<meta name="description" content="Replay a past August: see what was known before the USDA crop report, guess the yield, then see what NASS said and how the season really ended.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: sit in the analyst's chair the morning before the August report.
+   PICTURE: the season so far on one card, your guess on a slider, then the reveal.
+   COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/">Forecasts</a><a href="../game/" aria-current="page">Guess the crop</a><a href="../districts/">Districts</a><a href="../foreign-land/">Foreign land</a><a href="../drought/">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;max-width:24ch}
+.lede{max-width:72ch;margin:0;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 14px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,button,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+button{cursor:pointer}button.go{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.board{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.card h2{font-family:Archivo,sans-serif;font-stretch:80%;font-size:26px;line-height:1.1;margin:0 0 4px}
+.card h3{font-family:Archivo,sans-serif;font-stretch:80%;font-size:19px;margin:14px 0 4px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.fact{border-top:2px solid var(--ink);padding-top:6px}.fact b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:26px;line-height:1.1}.fact span{font-size:13px;color:var(--mute)}
+svg text{font:11px Inter,sans-serif;fill:var(--mute)}
+.guess{display:grid;gap:10px}
+.guess input[type=range]{width:100%;accent-color:var(--neg);min-height:44px;padding:0}
+.big{font-family:Archivo,sans-serif;font-stretch:80%;font-size:46px;line-height:1;font-weight:750}
+.res table{width:100%;border-collapse:collapse;font-size:15px}.res td,.res th{padding:6px 4px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}.res td:first-child,.res th:first-child{text-align:left}.res th{font-size:12px;color:var(--mute)}
+.win{color:var(--acc);font-weight:600}.note{font-size:13px;color:var(--mute)}
+.score{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute)}.score b{color:var(--ink);font-size:18px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Guess the crop</h1>
+  <p class="lede">It is the morning before USDA's August Crop Production report. You know what every analyst knew: how the crop has rated week by week, last year's yield and the trend. How big is the crop? Make your call, then see what NASS said that day and where the season really ended. A game with past data, not trading advice.</p>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label>Crop<select id="crop"><option value="CORN, GRAIN">Corn</option><option value="SOYBEANS">Soybeans</option></select></label>
+    <label>Where<select id="st"></select></label>
+    <label>Season<select id="yr"></select></label>
+    <button id="rand">Random season</button>
+    <label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="hide" style="min-height:0;width:18px;height:18px"> Hide the year</label>
+  </div>
+  <div class="board">
+    <div class="card" id="known"></div>
+    <div class="card">
+      <div class="guess" id="gbox">
+        <h2>Your call</h2>
+        <label for="g" class="note">August yield, bushels per acre</label>
+        <div class="big" id="gv">–</div>
+        <input type="range" id="g" step="0.1">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="lock">Lock it in</button><button id="totrend">Set to trend</button></div>
+      </div>
+      <div class="res" id="res" hidden></div>
+      <div class="score" id="score" style="margin-top:14px"></div>
+    </div>
+  </div>
+  <p class="note" style="max-width:90ch">How it is scored: points for how close you came to the final yield, 100 for a perfect call, minus 10 for every percent you missed by. You are compared with three others: NASS's August forecast that day, the 10-year trend, and a simple model that adjusts the trend by the week's crop condition rating, fit on every other season in this list. Weekly condition ratings and finals are from NASS Quick Stats; the August forecast is read from that day's Crop Production report.</p>
+</div></section>
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap"><p>This product uses USDA NASS data but is not endorsed or certified by NASS. Your score is kept only in this browser.</p></div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SN={US:'United States',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',MI:'Michigan',MN:'Minnesota',MO:'Missouri',NE:'Nebraska',ND:'North Dakota',OH:'Ohio',SD:'South Dakota',WI:'Wisconsin',TX:'Texas',CO:'Colorado',PA:'Pennsylvania',NC:'North Carolina',TN:'Tennessee',AR:'Arkansas',MS:'Mississippi',LA:'Louisiana',NY:'New York',GA:'Georgia',AL:'Alabama',MD:'Maryland',VA:'Virginia',DE:'Delaware',SC:'South Carolina',OK:'Oklahoma',ID:'Idaho',WA:'Washington',CA:'California',NJ:'New Jersey'};
+let R=[],cur=null,locked=false;const st={crop:'CORN, GRAIN',st:'US'};
+let S={plays:0,pts:0,beatNASS:0};try{S=JSON.parse(localStorage.getItem('fc_game')||'null')||S}catch(e){}
+const save=()=>{try{localStorage.setItem('fc_game',JSON.stringify(S))}catch(e){}};
+const pool=()=>R.filter(r=>r.crop===st.crop&&r.st===st.st&&r.final);
+const lastGE=r=>r.ge[r.ge.length-1][1];
+function model(r){ // trend x (a + b * good/excellent), fit on the other seasons
+  const o=pool().filter(x=>x.y!==r.y);if(o.length<6)return null;const xs=o.map(lastGE),ys=o.map(x=>x.final/x.trend),n=o.length;
+  const mx=xs.reduce((a,b)=>a+b)/n,my=ys.reduce((a,b)=>a+b)/n,sxx=xs.reduce((a,x)=>a+(x-mx)**2,0),b=sxx?xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/sxx:0;
+  return +(r.trend*(my+b*(lastGE(r)-mx))).toFixed(1)}
+const pts=(g,f)=>Math.max(0,Math.round(100-10*Math.abs(g/f-1)*100));
+function geChart(r){const W=460,H=150,ge=r.ge,ds=ge.map(g=>new Date(g[0])),x0=new Date(r.y+'-05-20'),x1=new Date(r.release);
+  const X=d=>36+(d-x0)/(x1-x0)*(W-46),Y=v=>H-20-v/100*(H-30);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Share of the crop rated good or excellent, week by week">`;
+  for(const v of [0,25,50,75,100])s+=`<line x1="36" x2="${W-6}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="32" y="${Y(v)+4}" text-anchor="end">${v}%</text>`;
+  for(const m of [6,7,8]){const d=new Date(r.y+'-0'+m+'-01');if(d>x0&&d<x1)s+=`<text x="${X(d)}" y="${H-4}" text-anchor="middle">${['','','','','','','June','July','Aug'][m]} 1</text>`}
+  s+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${ge.map((g,i)=>X(ds[i])+','+Y(g[1])).join(' ')}"/>`;
+  const l=ge[ge.length-1];s+=`<circle cx="${X(ds[ds.length-1])}" cy="${Y(l[1])}" r="4" fill="var(--acc)"/><text x="${X(ds[ds.length-1])-6}" y="${Y(l[1])+(l[1]>40?18:-10)}" text-anchor="end" style="fill:var(--ink);font-weight:600">${l[1]}% good or excellent</text>`;
+  if(r.ge_ly!=null)s+=`<line x1="${X(ds[ds.length-1])-14}" x2="${X(ds[ds.length-1])+4}" y1="${Y(r.ge_ly)}" y2="${Y(r.ge_ly)}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="3 2"/><text x="${X(ds[ds.length-1])-18}" y="${Y(r.ge_ly)+4}" text-anchor="end">same week last year: ${r.ge_ly}%</text>`;
+  return s+'</svg>'}
+function histChart(r){const W=460,H=110,h=r.hist,lo=Math.min(...h.map(x=>x[1]),r.trend)*.95,hi=Math.max(...h.map(x=>x[1]),r.trend)*1.03;
+  const X=y=>30+(y-h[0][0])/(r.y-h[0][0])*(W-60),Y=v=>H-18-(v-lo)/(hi-lo)*(H-28);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Final yields, past ten seasons, and this season's trend">`;
+  s+=`<polyline fill="none" stroke="var(--mute)" stroke-width="2" points="${h.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`+h.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3" fill="var(--mute)"/>`).join('');
+  s+=`<circle cx="${X(r.y)}" cy="${Y(r.trend)}" r="5" fill="none" stroke="var(--neg)" stroke-width="2"/><text x="${X(r.y)}" y="${Y(r.trend)-9}" text-anchor="middle" style="fill:var(--ink)">trend ${r.trend}</text>`;
+  s+=`<text x="${X(h[0][0])}" y="${H-3}" text-anchor="middle">${$('hide').checked?'10 yrs ago':h[0][0]}</text><text x="${X(r.y)}" y="${H-3}" text-anchor="middle">${$('hide').checked?'this year':r.y}</text>`;
+  return s+'</svg>'}
+function show(r){cur=r;locked=false;const hy=$('hide').checked;const yrTxt=hy?'a past season':r.y;
+  $('known').innerHTML=`<h2>${esc(SN[r.st]||r.st)} ${st.crop==='SOYBEANS'?'soybeans':'corn'}, ${esc(String(yrTxt))}</h2><p class="note" style="margin:0">What was known the morning of ${hy?'the August report':esc(r.release)}</p>
+   <div class="facts"><div class="fact"><b>${r.trend}</b><span>10-year trend yield, bu/acre</span></div><div class="fact"><b>${r.last??'–'}</b><span>last year's final yield</span></div><div class="fact"><b>${lastGE(r)}%</b><span>rated good or excellent, latest week</span></div>${r.area?`<div class="fact"><b>${Math.round(r.area/1000).toLocaleString()}M</b><span>acres to harvest (NASS, that day)</span></div>`:''}</div>
+   <h3>Crop condition, week by week</h3>${geChart(r)}<h3>Final yields, the ten seasons before</h3>${histChart(r)}`;
+  const lo=Math.floor(r.trend*.7),hi=Math.ceil(r.trend*1.2);$('g').min=lo;$('g').max=hi;$('g').value=r.trend;$('gv').textContent=r.trend.toFixed(1);
+  $('gbox').hidden=false;$('res').hidden=true;$('lock').disabled=false}
+function reveal(){if(!cur||locked)return;locked=true;const g=+$('g').value,r=cur,m=model(r);
+  const rows=[['You',g],['NASS, August report',r.aug],['10-year trend',r.trend]];if(m)rows.push(['Condition model',m]);
+  const sc=rows.map(([n,v])=>[n,v,(v/r.final-1)*100,pts(v,r.final)]);const best=Math.min(...sc.map(x=>Math.abs(x[2])));
+  S.plays++;S.pts+=sc[0][3];if(Math.abs(sc[0][2])<=Math.abs(sc[1][2]))S.beatNASS++;save();
+  $('res').innerHTML=`<h2>${r.final} bu/acre</h2><p class="note" style="margin:0 0 8px">The final yield for ${esc(SN[r.st]||r.st)}, ${r.y}. NASS said ${r.aug} on ${esc(r.release)}.</p>
+   <table><tr><th></th><th>Call</th><th>Miss</th><th>Points</th></tr>${sc.map(([n,v,p,s])=>`<tr class="${Math.abs(p)===best?'win':''}"><td>${esc(n)}</td><td>${v.toFixed(1)}</td><td>${p>0?'+':''}${p.toFixed(1)}%</td><td>${s}</td></tr>`).join('')}</table>
+   <p style="margin:10px 0 0"><button class="go" id="next">Next season</button></p>`;
+  $('res').hidden=false;$('lock').disabled=true;$('next').onclick=randomSeason;score()}
+function score(){$('score').innerHTML=S.plays?`<span><b>${S.plays}</b> seasons played</span><span><b>${Math.round(S.pts/S.plays)}</b> average points</span><span><b>${S.beatNASS}</b> times you matched or beat NASS's August call</span>`:'<span>Your running score shows here.</span>'}
+function fill(){const sts=[...new Set(R.filter(r=>r.crop===st.crop&&r.final).map(r=>r.st))].sort((a,b)=>(b==='US')-(a==='US')||(SN[a]||a).localeCompare(SN[b]||b));if(!sts.includes(st.st))st.st='US';
+  $('st').innerHTML=sts.map(s=>`<option value="${s}"${s===st.st?' selected':''}>${esc(SN[s]||s)}</option>`).join('');
+  const ys=pool().map(r=>r.y).sort((a,b)=>b-a);$('yr').innerHTML=ys.map(y=>`<option>${y}</option>`).join('')}
+function randomSeason(){const p=pool();const r=p[Math.floor(Math.random()*p.length)];$('yr').value=r.y;show(r)}
+fetch('crop_game.json').then(r=>r.json()).then(d=>{R=d.rounds;fill();
+  $('crop').onchange=e=>{st.crop=e.target.value;fill();randomSeason()};$('st').onchange=e=>{st.st=e.target.value;fill();randomSeason()};
+  $('yr').onchange=e=>show(pool().find(r=>r.y===+e.target.value));$('rand').onclick=randomSeason;$('hide').onchange=()=>cur&&!locked&&show(cur);
+  $('g').oninput=e=>{$('gv').textContent=(+e.target.value).toFixed(1)};$('totrend').onclick=()=>{$('g').value=cur.trend;$('gv').textContent=cur.trend.toFixed(1)};
+  $('lock').onclick=reveal;score();randomSeason()});
+}
+</script>
+</body></html>

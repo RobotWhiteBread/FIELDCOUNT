@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Drought and crop insurance</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a county plat book read by an underwriter; plain, exact.
+   IDEA: the same tabletop relief as the explorer, now for 25 years of crop insurance and drought.
+   PICTURE: extruded counties, height = dollars, colour = drought or rate, a year slider under it.
+   COLOUR and TYPE: field-paper ground; drought ramp from straw to burnt soil; Archivo condensed + Inter. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}.mute{color:var(--mute)}
+.draft{background:var(--neg);color:var(--bg);padding:8px max(4vw,16px);font-weight:600;font-size:14px}
+.topnav{display:flex;gap:22px;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule)}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 8px;max-width:24ch}
+.lede{max-width:70ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:18px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;padding-top:0;padding-bottom:12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,button{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+input[type=range]{width:min(420px,80vw);accent-color:var(--neg);min-height:44px}
+.yr{font-family:Archivo,sans-serif;font-stretch:80%;font-size:30px;line-height:1;color:var(--ink);min-width:3.5ch}
+.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);width:100%}.presets button{font-size:14px;min-height:36px;cursor:pointer}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding-top:0}
+.fig{position:relative;min-height:62vh;background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;left:12px;bottom:12px;background:color-mix(in srgb,var(--panel) 88%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.ramp{display:flex;height:10px;width:220px;max-width:100%;margin:4px 0 2px}.ramp i{flex:1}.lab{display:flex;justify-content:space-between;gap:8px}
+.hint{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+aside{display:grid;gap:14px;align-content:start}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.card h2{font-size:22px;line-height:1.1;margin:0 0 6px}
+.card table{width:100%;border-collapse:collapse;font-size:14px}.card td{padding:3px 0;border-bottom:1px solid var(--rule)}.card td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.top10{list-style:none;margin:0;padding:0;font-size:14px}
+.top10 li button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;padding:5px 0;border-bottom:1px solid var(--rule)}
+.top10 em{font-style:normal;font-variant-numeric:tabular-nums}
+svg text{fill:var(--mute);font:11px Inter,sans-serif}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.notes{font-size:14px;color:var(--mute);max-width:92ch;padding-top:0}
+</style></head><body>
+<div class="draft" role="note">Initial findings, under review. Numbers and wording may change as the checks continue; each figure below traces to a public USDA file.</div>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/">Forecasts</a><a href="../game/">Guess the crop</a><a href="../districts/">Districts</a><a href="../foreign-land/">Foreign land</a><a href="../drought/" aria-current="page">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+<header class="band">
+  <h1>Drought and crop insurance, county by county</h1>
+  <p class="lede">Federal crop insurance from USDA RMA and the U.S. Drought Monitor, 2001 to 2025, for every county with insured crops. Raise counties by what insurance paid out, colour them by how dry the growing season was, and slide through the years. Hover a county for its 25-year record. Pick a state, a region or any group of states to focus the map and rescale everything to it.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">county data</span></div></div>
+</header>
+<section class="band" style="padding-bottom:6px" aria-label="Area"><div id="gf"></div></section>
+<section class="band ctl" aria-label="Controls">
+  <label>Height<select id="hSel"></select></label>
+  <label>Colour<select id="cSel"></select></label>
+  <label>Year<span style="display:flex;gap:12px;align-items:center"><input type="range" id="yr" min="2001" max="2026" step="1" value="2012" aria-label="Year"><span class="yr" id="yrl">2012</span></span></label>
+  <button id="play" aria-label="Play through the years">▶ Play</button>
+  <div class="presets">Views:
+    <button data-p="ind,dsci,2012">2012 drought</button><button data-p="indD,dsci,2022">2022 to 2023 Plains</button><button data-p="ind,dsci,2026">25-year total</button><button data-p="sub,lr,2026">Who gets the subsidy</button><button data-p="indD,pay100,2026">Drought paid per $100</button>
+  </div>
+</section>
+<main class="band stage">
+  <div class="fig" id="fig"><div class="hint">Drag: orbit · Right-drag: pan · Scroll: zoom · Click a grey county to jump to its state</div><div class="legend" id="legend"></div></div>
+  <aside>
+    <div class="card" id="detail"><h2>Pick a county</h2><p class="mute" style="margin:0;font-size:14px">Hover or tap a block to see its 25 years. Click to pin it.</p></div>
+    <div class="card"><h2 id="t10h">Top 10</h2><ol class="top10" id="t10"></ol></div>
+  </aside>
+</main>
+<footer class="band notes">
+  <p>Sources: USDA Risk Management Agency Summary of Business (sobcov) and Cause of Loss (colsom) files; U.S. Drought Monitor county statistics (National Drought Mitigation Center, UNL). Dollars are nominal. Federal subsidy is the federal share of premium (subsidy plus additional subsidy). Drought severity is the Drought Severity and Coverage Index averaged over May to September maps: 0 is no drought, 500 is the whole county in exceptional drought. Loss ratio is indemnity divided by total premium. The 25-year view sums dollars and averages drought. The Drought Monitor is not a trigger for crop insurance; irrigated policies seldom pay for drought, and winter wheat losses can fall outside the May to September window. This product uses USDA data but is not endorsed or certified by USDA.</p>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script src="../explorer/geofocus.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEQ=[[247,240,205],[240,224,163],[232,200,120],[222,170,85],[207,135,60],[186,101,45],[158,72,35],[122,48,28],[86,30,22]];
+const GRN=[[244,236,184],[222,229,150],[189,217,118],[146,199,98],[98,174,86],[58,145,86],[37,114,92],[30,86,98],[29,60,99]];
+const SF={"01":"AL","02":"AK","04":"AZ","05":"AR","06":"CA","08":"CO","09":"CT","10":"DE","11":"DC","12":"FL","13":"GA","15":"HI","16":"ID","17":"IL","18":"IN","19":"IA","20":"KS","21":"KY","22":"LA","23":"ME","24":"MD","25":"MA","26":"MI","27":"MN","28":"MS","29":"MO","30":"MT","31":"NE","32":"NV","33":"NH","34":"NJ","35":"NM","36":"NY","37":"NC","38":"ND","39":"OH","40":"OK","41":"OR","42":"PA","44":"RI","45":"SC","46":"SD","47":"TN","48":"TX","49":"UT","50":"VT","51":"VA","53":"WA","54":"WV","55":"WI","56":"WY"};
+// measures: raw keys are in $ thousands; derived computed per year
+const M={
+ ind:{label:'Insurance paid out (indemnity)',unit:'$',f:(c,i)=>k(c,'ind',i)},
+ indD:{label:'Paid for drought',unit:'$',f:(c,i)=>k(c,'indD',i)},
+ sub:{label:'Federal premium subsidy',unit:'$',f:(c,i)=>k(c,'sub',i)},
+ prem:{label:'Total premium',unit:'$',f:(c,i)=>k(c,'prem',i)},
+ liab:{label:'Insured value (liability)',unit:'$',f:(c,i)=>k(c,'liab',i)},
+ pay100:{label:'Paid per $100 insured',unit:'$r',f:(c,i)=>rat(c,'ind','liab',i,100)},
+ dr100:{label:'Drought paid per $100 insured',unit:'$r',f:(c,i)=>rat(c,'indD','liab',i,100)},
+ lr:{label:'Loss ratio (paid / premium)',unit:'x',f:(c,i)=>rat(c,'ind','prem',i,1)},
+ dshare:{label:'Drought share of payouts',unit:'%',f:(c,i)=>rat(c,'indD','ind',i,100)},
+ dsci:{label:'Drought severity (DSCI, May to Sept)',unit:'dsci',f:(c,i)=>{if(i<25)return c.dsci[i];const v=c.dsci.filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}},
+ subAc:{label:'Subsidy per cropland acre',unit:'$a',f:(c,i)=>{const s=k(c,'sub',i);return (s!=null&&c.crop)?s/c.crop:null}}
+};
+const HKEYS=['ind','indD','sub','prem','liab','pay100','dr100','subAc'];
+function sum(a){let s=0,n=0;for(const v of a)if(v!=null){s+=v;n++}return n?s:null}
+function k(c,key,i){const a=c[key];if(!a)return null;const v=i<25?a[i]:sum(a);return v==null?null:v*1000}
+function rat(c,a,b,i,m){const x=k(c,a,i),y=k(c,b,i);return (x!=null&&y>0)?x/y*m:null}
+let D,feats,deckgl,names={},gf,stateLines=[],span=975;const st={h:'ind',c:'dsci',y:2012,pin:null,hover:null};
+const idx=()=>st.y>2025?25:st.y-2001;const ylab=()=>st.y>2025?'2001 to 2025':String(st.y);
+const fmt=(v,u)=>{if(v==null)return '–';if(u==='dsci')return v.toFixed(0);if(u==='%')return v.toFixed(0)+'%';if(u==='x')return v.toFixed(2);if(u==='$r')return '$'+v.toFixed(2);if(u==='$a')return '$'+v.toFixed(2)+'/ac';
+  const a=Math.abs(v);return '$'+(a>=1e9?(v/1e9).toFixed(2)+'B':a>=1e6?(v/1e6).toFixed(a>=1e7?1:2)+'M':a>=1e3?(v/1e3).toFixed(0)+'K':Math.round(v))};
+let qb,hmax,ramp;
+function inSel(){return Object.entries(D.counties).filter(([f])=>gf.has(f)).map(([,c])=>c)}
+function pool(){return gf.rescale?inSel():Object.values(D.counties)}
+function prep(){const i=idx();const vals=pool().map(c=>M[st.c].f(c,i)).filter(v=>v!=null&&v>=0).sort((a,b)=>a-b);
+  if(st.c==='dsci'){qb=[10,25,50,100,150,200,300,400];ramp=SEQ}else{qb=SEQ.slice(1).map((_,j)=>vals[Math.floor((j+1)/SEQ.length*vals.length)]);ramp=st.c==='sub'||st.c==='prem'||st.c==='liab'||st.c==='subAc'?GRN:SEQ}
+  const hs=pool().map(c=>M[st.h].f(c,i)).filter(v=>v>0).sort((a,b)=>a-b);hmax=hs[Math.floor(hs.length*.995)]||1}
+function colorOf(c,f){if(f&&!gf.has(f))return [196,198,188,150];if(!c)return [205,205,198,110];const v=M[st.c].f(c,idx());if(v==null)return [215,215,208,150];let j=0;while(j<qb.length&&v>=qb[j])j++;return ramp[j]}
+function elevOf(c,f){if(f&&!gf.has(f))return 0;const v=c?M[st.h].f(c,idx()):null;if(!(v>0))return 0.3;const top=70*Math.max(0.16,Math.min(1,Math.pow(span/975,0.6)));return Math.sqrt(Math.min(v,hmax)/hmax)*top}
+function legend(){const lo=st.c==='dsci'?'0 none':fmt(qb[0],M[st.c].unit),hi=st.c==='dsci'?'400+ exceptional':fmt(qb[qb.length-1],M[st.c].unit);
+  $('legend').innerHTML=`<b>Height:</b> ${esc(M[st.h].label)}<br><b>Colour:</b> ${esc(M[st.c].label)}, ${ylab()}<div class="ramp">${ramp.map(c=>`<i style="background:rgb(${c})"></i>`).join('')}</div><div class="lab"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`}
+function top10(){const i=idx();const rows=Object.entries(D.counties).filter(([f])=>gf.has(f)).map(([f,c])=>[f,M[st.h].f(c,i)]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $('t10h').textContent='Top 10 in '+gf.label()+': '+M[st.h].label+', '+ylab();
+  $('t10').innerHTML=rows.map(([f,v])=>`<li><button data-f="${f}"><span>${esc(names[f]||f)}</span><em>${esc(fmt(v,M[st.h].unit))}</em></button></li>`).join('')}
+function spark(c){const W=290,H=110,x0=4,y1=92,bw=(W-8)/25;const ind=c.ind.map(v=>v||0),dr=c.indD.map(v=>v||0);const mx=Math.max(1,...ind);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Payouts and drought by year">`;
+  ind.forEach((v,j)=>{const h=v/mx*80,hd=dr[j]/mx*80,x=x0+j*bw;s+=`<rect x="${x}" y="${y1-h}" width="${bw-1.5}" height="${h}" fill="#d3d8cc"/><rect x="${x}" y="${y1-hd}" width="${bw-1.5}" height="${hd}" fill="#9a4a12"><title>${2001+j}: ${fmt(v*1000,'$')} paid, ${fmt(dr[j]*1000,'$')} drought, DSCI ${c.dsci[j]??'–'}</title></rect>`});
+  const pts=c.dsci.map((v,j)=>v==null?null:`${x0+j*bw+bw/2},${y1-v/500*80}`).filter(Boolean).join(' ');
+  s+=`<polyline points="${pts}" fill="none" stroke="#3a6ea5" stroke-width="1.5"/><text x="4" y="106">2001</text><text x="${W-4}" y="106" text-anchor="end">2025</text></svg>`;
+  return s+`<p class="mute" style="font-size:12px;margin:2px 0 8px">Bars: paid out (brown = drought). Line: drought severity.</p>`}
+function detail(f){const c=D.counties[f];if(!c)return;const i=idx();
+  const rows=['ind','indD','dshare','prem','sub','liab','pay100','lr','dsci'].map(m=>`<tr><td>${esc(M[m].label)}</td><td>${esc(fmt(M[m].f(c,i),M[m].unit))}</td></tr>`).join('');
+  $('detail').innerHTML=`<h2>${esc(names[f]||f)}</h2><p class="mute" style="margin:0 0 6px;font-size:13px">${ylab()}${st.pin===f?' · pinned':''}</p>${spark(c)}<table>${rows}</table>`}
+function layers(){const {GeoJsonLayer,PathLayer,COORDINATE_SYSTEM}=deck;const key=st.h+st.c+st.y+[...gf.selected].join()+gf.ghost+gf.rescale;
+  const data=gf.ghost?feats:feats.filter(f=>gf.has(f.id));
+  return [new GeoJsonLayer({id:'c',data,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,extruded:true,pickable:true,
+    getElevation:f=>elevOf(D.counties[f.id],f.id),getFillColor:f=>f.id===st.pin?[58,110,165]:colorOf(D.counties[f.id],f.id),getLineColor:[0,0,0,0],
+    material:{ambient:.55,diffuse:.6,shininess:20},updateTriggers:{getElevation:key,getFillColor:key+st.pin},transitions:{getElevation:400},
+    onHover:i=>{const f=i.object?.id;if(f&&f!==st.hover){st.hover=f;if(!st.pin)detail(f)}},
+    onClick:i=>{const f=i.object?.id;if(f&&!gf.has(f)){gf.set([String(f).slice(0,2)]);return}st.pin=(f&&st.pin!==f)?f:null;if(f)detail(f);redraw()}}),
+    new PathLayer({id:'st',data:stateLines,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,getPath:d=>d,getColor:[40,48,42,170],widthUnits:'pixels',getWidth:1.2,pickable:false})]}
+function kpis(){const i=idx(),cs=inSel(),g=(key)=>{let t=0;for(const c of cs){const a=c[key];if(!a)continue;if(i<25)t+=a[i]||0;else for(const v of a)t+=v||0}return t*1000};
+  const ind=g('ind'),dr=g('indD'),sub=g('sub'),prem=g('prem');
+  $('kpis').innerHTML=[[fmt(ind,'$'),'paid out, '+gf.label()+', '+ylab()],[fmt(dr,'$'),'paid for drought ('+(100*dr/ind).toFixed(0)+'%)'],[fmt(prem,'$'),'total premium'],[fmt(sub,'$'),'federal premium subsidy ('+(100*sub/prem).toFixed(0)+'% of premium)'],[(ind/prem).toFixed(2),'loss ratio (paid / premium)']]
+    .map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+function fly(){const w=$('fig').clientWidth,h=$('fig').clientHeight;const r=GeoFocus.fit(feats,f=>gf.has(f),w,h);if(!r)return;span=r.span;
+  deckgl.setProps({initialViewState:{target:r.target,zoom:r.zoom,rotationOrbit:-8,rotationX:42,minZoom:-1,maxZoom:9,transitionDuration:900}})}
+function redraw(){prep();deckgl.setProps({layers:layers()});legend();top10();kpis();$('yrl').textContent=st.y>2025?'All':st.y;if(st.pin)detail(st.pin)}
+async function getJSON(url,label){const r=await fetch(url);const rd=r.body.getReader();let n=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('prog').textContent=label+': '+(n/1e6).toFixed(1)+' MB'}
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()))}
+let timer=null;
+async function init(){
+  try{D=await getJSON('insurance.json','county data');var topo=await getJSON('../explorer/counties.json','county shapes')}
+  catch(e){$('kpis').innerHTML='<div class="kpi"><b>Could not load</b><span>'+esc(e.message)+'</span></div>';return}
+  for(const g of topo.objects.counties.geometries)names[g.id]=(g.properties?.name||g.id)+', '+(SF[String(g.id).slice(0,2)]||'');
+  const cn={};for(const f in D.counties)if(names[f])cn[f]=names[f];
+  gf=GeoFocus.mount($('gf'),{counties:cn,onCounty:f=>{st.pin=f;detail(f);redraw()},onChange:()=>{fly();redraw()}});
+  const opt=ks=>ks.map(x=>`<option value="${x}">${esc(M[x].label)}</option>`).join('');
+  $('hSel').innerHTML=opt(HKEYS);$('cSel').innerHTML=opt(Object.keys(M));$('hSel').value=st.h;$('cSel').value=st.c;
+  $('hSel').onchange=e=>{st.h=e.target.value;redraw()};$('cSel').onchange=e=>{st.c=e.target.value;redraw()};
+  $('yr').oninput=e=>{st.y=+e.target.value;redraw()};
+  $('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play';return}
+    $('play').textContent='❚❚ Pause';st.y=2001;timer=setInterval(()=>{$('yr').value=st.y;redraw();st.y++;if(st.y>2025){clearInterval(timer);timer=null;$('play').textContent='▶ Play';st.y=2025}},900)};
+  document.querySelector('.presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [h,c,y]=b.dataset.p.split(',');st.h=h;st.c=c;st.y=+y;$('hSel').value=h;$('cSel').value=c;$('yr').value=y;redraw()});
+  $('t10').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pin=b.dataset.f;detail(st.pin);redraw()});
+  const fc=topojson.feature(topo,topo.objects.counties);const flip=r=>r.map(p=>[p[0]-487.5,305-p[1]]);
+  for(const f of fc.features){const g=f.geometry;if(!g)continue;if(g.type==='Polygon')g.coordinates=g.coordinates.map(flip);else g.coordinates=g.coordinates.map(p=>p.map(flip))}
+  feats=fc.features.filter(f=>f.geometry);
+  const mesh=topojson.mesh(topo,topo.objects.states,(a,b)=>a!==b);stateLines=mesh.coordinates.map(l=>l.map(p=>[p[0]-487.5,305-p[1],0.2]));
+  const {Deck,OrbitView,LightingEffect,AmbientLight,DirectionalLight}=deck;
+  const light=new LightingEffect({a:new AmbientLight({intensity:1}),d:new DirectionalLight({color:[255,250,235],intensity:1.4,direction:[-1,-2,-3]})});
+  const w=$('fig').clientWidth;
+  deckgl=new Deck({parent:$('fig'),views:new OrbitView({orbitAxis:'Z',fovy:40}),effects:[light],
+    initialViewState:{target:[0,-10,0],rotationOrbit:-8,rotationX:42,zoom:Math.log2(w/1050),minZoom:-1,maxZoom:6},controller:true,
+    getTooltip:({object})=>{if(!object)return null;const c=D.counties[object.id];if(!c)return {text:(names[object.id]||'')+'\nNo insured crops'};const i=idx();
+      return {text:`${names[object.id]}, ${ylab()}\n${M[st.h].label}: ${fmt(M[st.h].f(c,i),M[st.h].unit)}\n${M[st.c].label}: ${fmt(M[st.c].f(c,i),M[st.c].unit)}`,style:{font:'13px Inter,sans-serif',background:'#18201a',color:'#f2f4ee',borderRadius:'6px',padding:'6px 8px'}}},layers:[]});
+  $('fig').append($('legend'));if(gf.selected.size)fly();redraw();
+}
+init();
+}
+</script></body></html>

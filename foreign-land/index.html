@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Foreign-held farmland</title>
+<meta name="description" content="Foreign holdings of U.S. agricultural land by county and year, 2010 to 2024, from USDA FSA AFIDA disclosures.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: who outside the country holds U.S. farm and forest land, county by county, year by year.
+   PICTURE: counties raised by foreign-held acres, coloured by what the land is used for, played from 2010 to today.
+   COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}</style><nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/">Forecasts</a><a href="../game/">Guess the crop</a><a href="../districts/">Districts</a><a href="../foreign-land/" aria-current="page">Foreign land</a><a href="../drought/">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+<style>
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;max-width:24ch}
+.lede{max-width:74ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:20px;border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 4px 0;border-right:1px solid var(--rule)}.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:30px;line-height:1.1;font-weight:700}.kpi span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+select,button,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px}
+select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{accent-color:var(--neg);width:min(320px,70vw);padding:0}
+.yrl{font-family:Archivo,sans-serif;font-stretch:80%;font-size:28px;line-height:1;min-width:3.5ch}
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}@media(max-width:860px){.l3{grid-template-columns:minmax(0,1fr)}}
+.fig3{position:relative;height:clamp(440px,52vw,640px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;touch-action:none}
+.leg{position:absolute;z-index:2;left:12px;bottom:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:320px}
+.chips{display:flex;flex-wrap:wrap;gap:4px 12px}.chips i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.ramp{display:flex;height:10px;width:200px;margin:4px 0 2px}.ramp i{flex:1}.rl{display:flex;justify-content:space-between}
+.hint{position:absolute;z-index:2;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;font-size:14px}
+.card h3{font-family:Archivo,sans-serif;font-stretch:80%;font-size:22px;margin:0 0 6px}
+.side{display:grid;gap:12px;align-content:start}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:4px 2px;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums}td:first-child{text-align:left}
+.cap{font-size:17px;max-width:80ch;margin:0 0 12px}.note{font-size:13px;color:var(--mute)}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Foreign-held farmland, county by county</h1>
+  <p class="lede">Foreign people and companies who hold an interest in U.S. agricultural land must report it to USDA's Farm Service Agency under the Agricultural Foreign Investment Disclosure Act (AFIDA). These are the parcels FSA lists as held at the end of each year, 2010 to 2024, added up by county. Most of it is forest, and much of it is held by companies with U.S. operations, including wind and solar leases.</p>
+  <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span>holdings</span></div></div>
+</div></header>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label>Height<span class="seg" id="hm"><button data-h="acres" aria-pressed="true">Acres held</button><button data-h="pct" aria-pressed="false">Share of county land</button></span></label>
+    <label>Colour<span class="seg" id="cm"><button data-c="use" aria-pressed="true">Main land use</button><button data-c="chg" aria-pressed="false">Change since 2010</button></span></label>
+    <label>State<select id="stf"><option value="">All states</option></select></label>
+    <label>Year<span style="display:flex;gap:10px;align-items:center"><input type="range" id="yr" step="1"><span class="yrl" id="yrl"></span><button id="play">▶ Play</button></span></label>
+    <button id="dl">Download this view (CSV)</button>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="l3">
+    <div class="fig3" id="fig"><div class="hint">Drag: turn · Right-drag: pan · Scroll: zoom · Tap a county</div><div class="leg" id="leg"></div></div>
+    <div class="side">
+      <div class="card" id="det"><h3>Tap a county</h3><p style="margin:0;color:var(--mute)">See its foreign-held acres every year and what the land is used for.</p></div>
+      <div class="card"><h3 id="cth">Largest holding countries</h3><table id="ct"></table><p class="note" style="margin:6px 0 0">By the country FSA records for the holder. "No predominant country" covers holders with interests spread across several countries.</p></div>
+    </div>
+  </div>
+</div></section>
+<footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap" style="max-width:90ch">
+  <p>Source: USDA Farm Service Agency, AFIDA detailed holdings data (one spreadsheet per year, "holdings through December 31"). Acres are the parcel acres FSA lists, whatever the holder's share of ownership; land use (crop, pasture, forest, other agricultural, non-agricultural) is as filed. FSA notes the files can contain entry errors and corrects them in later years rather than revising earlier files, so a county can jump between years. Holder names are in FSA's files but are not used on this page. County land area for the share is from U.S. Census boundaries.</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length===h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+const USE={forest:['Forest',[46,110,70]],crop:['Cropland',[214,170,60]],pasture:['Pasture',[150,190,90]],other_ag:['Other agricultural',[170,130,90]],other_nonag:['Non-agricultural',[130,130,160]]};
+const DIV=[[127,59,8],[179,88,6],[224,130,20],[253,184,99],[238,238,232],[216,218,235],[178,171,210],[128,115,172],[84,39,136]];
+let C={},SC=[],feats,lines=[],deckgl,Y0,Y1;const st={h:'acres',c:'use',st:'',y:null,pin:null,H:70};
+const fmt=v=>v>=1e6?(v/1e6).toFixed(2)+'M':v>=1e3?Math.round(v/1e3)+'K':String(Math.round(v||0));
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+const mainUse=d=>{let k='forest',m=-1;for(const u of Object.keys(USE))if((+d[u]||0)>m){m=+d[u]||0;k=u}return k};
+function val(d){return d?(st.h==='pct'?(+d.pct_of_county_land||0):(+d.acres||0)):0}
+function draw(refit){if(refit)fly();const y=String(st.y),by=Object.fromEntries(Object.entries(C).map(([f,ys])=>[f,ys[y]]));
+  const vs=Object.entries(by).filter(([f,d])=>d&&(!st.st||f.slice(0,2)===st.st)).map(([,d])=>val(d)).sort((a,b)=>a-b),hmax=vs[Math.floor(vs.length*.995)]||1;
+  const inSel=f=>!st.st||f.slice(0,2)===st.st;
+  deckgl.setProps({layers:[new deck.GeoJsonLayer({id:'c',data:feats,coordinateSystem:deck.COORDINATE_SYSTEM.CARTESIAN,extruded:true,pickable:true,
+      getElevation:f=>{const d=by[f.id];return d&&inSel(f.id)?Math.sqrt(Math.min(val(d),hmax)/hmax)*st.H+0.5:0.3},
+      getFillColor:f=>{const d=by[f.id];if(!d||!inSel(f.id))return dark()?[52,58,50,inSel(f.id)?255:120]:[214,216,206,inSel(f.id)?255:120];
+        if(st.c==='chg'){const a=(C[f.id]||{})[String(Y0)],b=+d.acres||0,p=a&&+a.acres>0?(b/+a.acres-1):(b>0?1:0);return DIV[Math.max(0,Math.min(8,Math.round(p/0.5*4)+4))]}
+        return USE[mainUse(d)][1]},
+      getLineColor:[0,0,0,0],material:{ambient:.55,diffuse:.6,shininess:16},
+      updateTriggers:{getElevation:[y,st.h,st.st,st.H],getFillColor:[y,st.c,st.st]},transitions:{getElevation:500},
+      onClick:i=>{if(i.object){st.pin=i.object.id;detail(i.object.id)}}}),
+    new deck.PathLayer({id:'s',data:lines,coordinateSystem:deck.COORDINATE_SYSTEM.CARTESIAN,getPath:d=>d,getColor:dark()?[200,205,195,140]:[40,48,42,150],widthUnits:'pixels',getWidth:1})]});
+  legend();summary();countries()}
+function fly(){const w=$('fig').clientWidth;let fs=feats.filter(f=>!st.st||f.id.slice(0,2)===st.st);let xs=[],ys=[];
+  for(const f of fs){const g=f.geometry;const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat();for(const r of rings)for(const p of r){xs.push(p[0]);ys.push(p[1])}}
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),span=Math.max(x1-x0,(y1-y0)*1.4);st.H=Math.min(70,span*0.22);
+  deckgl.setProps({initialViewState:{target:[(x0+x1)/2,(y0+y1)/2-span*.08,0],rotationOrbit:-8,rotationX:42,zoom:Math.log2(w/(span*1.15)),minZoom:-1,maxZoom:9,transitionDuration:700}})}
+function legend(){$('leg').innerHTML=`<b>Height:</b> ${st.h==='pct'?'share of the county’s land':'foreign-held acres'} (square-root scale)<br>`+(st.c==='use'?`<b>Colour:</b> largest land use<div class="chips">${Object.values(USE).map(([n,c])=>`<span><i style="background:rgb(${c})"></i>${n}</span>`).join('')}</div>`:
+  `<b>Colour:</b> change in acres since ${Y0}<div class="ramp">${DIV.map(c=>`<i style="background:rgb(${c})"></i>`).join('')}</div><div class="rl"><span>−50% or more</span><span>+50% or more</span></div>`)}
+function tot(y,s){let a=0,n=0,fo=0,cr=0,cn=0;for(const [f,ys] of Object.entries(C)){if(s&&f.slice(0,2)!==s)continue;const d=ys[y];if(!d)continue;a+=+d.acres||0;n+=+d.parcels||0;fo+=+d.forest||0;cr+=+d.crop||0;cn++}return {a,n,fo,cr,cn}}
+function summary(){const y=String(st.y),t=tot(y,st.st),t0=tot(String(Y0),st.st),where=st.st?SNAME[st.st]:'The United States';
+  $('cap').textContent=`${where}, end of ${y}: ${fmt(t.a)} acres in ${t.n.toLocaleString()} foreign-held parcels across ${t.cn.toLocaleString()} counties, ${t.a?Math.round(100*t.fo/t.a):0}% of it forest and ${t.a?Math.round(100*t.cr/t.a):0}% cropland. That is ${t0.a?(t.a>=t0.a?'up ':'down ')+Math.abs(Math.round(100*(t.a/t0.a-1)))+'%':'no comparison'} from ${fmt(t0.a)} acres at the end of ${Y0}.`;
+  const T=tot(String(Y1),'');$('kpis').innerHTML=[[fmt(T.a),`foreign-held acres, end of ${Y1}`],[T.n.toLocaleString(),'parcels'],[T.cn.toLocaleString(),'counties with holdings'],[`${Y0}–${Y1}`,'years of disclosures']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+function countries(){const y=String(st.y),rs=SC.filter(r=>r.year===y&&(!st.st||r.state_fips===st.st));const by={};for(const r of rs)by[r.country]=(by[r.country]||0)+(+r.acres||0);const tot=Object.values(by).reduce((a,b)=>a+b,0);
+  $('cth').textContent='Largest holding countries, '+(st.st?SNAME[st.st]+', ':'')+y;
+  $('ct').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([c,a])=>`<tr><td>${esc(c.replace(/^\d+\s*-\s*/,'').toLowerCase().replace(/\b[a-z]/g,m=>m.toUpperCase()))}</td><td>${fmt(a)}</td><td>${tot?Math.round(100*a/tot):0}%</td></tr>`).join('')}
+function detail(f){const ys=C[f]||{};const yy=Object.keys(ys).sort();if(!yy.length){$('det').innerHTML='<h3>No holdings reported</h3>';return}const d=ys[yy[yy.length-1]],cur=ys[String(st.y)];
+  const W=280,H=70,mx=Math.max(...yy.map(y=>+ys[y].acres||0))||1,X=i=>6+i/(Math.max(1,yy.length-1))*(W-12),Yv=v=>H-8-v/mx*(H-16);
+  $('det').innerHTML=`<h3>${esc(d.county)}, ${esc(d.state)}</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Foreign-held acres by year"><polyline fill="none" stroke="var(--neg)" stroke-width="2" points="${yy.map((y,i)=>X(i)+','+Yv(+ys[y].acres||0)).join(' ')}"/></svg>
+   <table>${cur?`<tr><td>Acres, ${st.y}</td><td>${fmt(+cur.acres)}</td></tr><tr><td>Share of county land</td><td>${cur.pct_of_county_land||'–'}%</td></tr><tr><td>Parcels</td><td>${cur.parcels}</td></tr><tr><td>Holding countries</td><td>${cur.countries}</td></tr>${Object.entries(USE).map(([k,[n]])=>`<tr><td>${n}</td><td>${fmt(+cur[k]||0)}</td></tr>`).join('')}`:`<tr><td colspan="2">No holdings reported in ${st.y}</td></tr>`}</table>
+   <p class="note" style="margin:6px 0 0">Line: acres held, ${yy[0]} to ${yy[yy.length-1]}.</p>`}
+const SNAME={};
+Promise.all([fetch('../explorer/counties.json').then(r=>r.json()),fetch('afida_county_year.csv').then(r=>r.text()),fetch('afida_state_country_year.csv').then(r=>r.text())]).then(([topo,a,b])=>{
+  for(const r of parseCSV(a)){(C[r.fips]??={})[r.year]=r;SNAME[r.fips.slice(0,2)]=r.state}SC=parseCSV(b);
+  const yrs=[...new Set(SC.map(r=>+r.year))].sort((x,y)=>x-y);Y0=yrs[0];Y1=yrs[yrs.length-1];st.y=Y1;$('yr').min=Y0;$('yr').max=Y1;$('yr').value=Y1;$('yrl').textContent=Y1;
+  $('stf').innerHTML+=Object.entries(SNAME).sort((x,y)=>x[1].localeCompare(y[1])).map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join('');
+  const fc=topojson.feature(topo,topo.objects.counties),flip=r=>r.map(p=>[p[0]-487.5,305-p[1]]);
+  for(const f of fc.features){const g=f.geometry;if(!g)continue;if(g.type==='Polygon')g.coordinates=g.coordinates.map(flip);else g.coordinates=g.coordinates.map(p=>p.map(flip))}feats=fc.features.filter(f=>f.geometry);
+  lines=topojson.mesh(topo,topo.objects.states,(x,y)=>x!==y).coordinates.map(l=>l.map(p=>[p[0]-487.5,305-p[1],0.2]));
+  deckgl=new deck.DeckGL({container:$('fig'),views:new deck.OrbitView({orbitAxis:'Z',fovy:40}),controller:true,
+    effects:[new deck.LightingEffect({a:new deck.AmbientLight({intensity:1}),d:new deck.DirectionalLight({color:[255,250,235],intensity:1.3,direction:[-1,-2,-3]})})],initialViewState:{target:[0,-10,0],rotationOrbit:-8,rotationX:42,zoom:0},
+    getTooltip:({object:o})=>{if(!o)return null;const d=(C[o.id]||{})[String(st.y)];return {text:d?`${d.county}, ${d.state}\n${fmt(+d.acres)} acres foreign-held (${d.pct_of_county_land||'?'}% of county)\n${d.parcels} parcels, ${d.countries} countries`:'No holdings reported'}},layers:[]});
+  $('fig').append($('leg'));
+  const seg=(id,a,k)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st[k]=b.dataset[a];draw(false)});
+  seg('hm','h','h');seg('cm','c','c');$('stf').onchange=e=>{st.st=e.target.value;draw(true)};
+  $('yr').oninput=e=>{st.y=+e.target.value;$('yrl').textContent=st.y;draw(false);if(st.pin)detail(st.pin)};
+  let tm=null;$('play').onclick=()=>{if(tm){clearInterval(tm);tm=null;$('play').textContent='▶ Play';return}st.y=Y0;$('play').textContent='■ Stop';tm=setInterval(()=>{$('yr').value=st.y;$('yrl').textContent=st.y;draw(false);if(st.y>=Y1){clearInterval(tm);tm=null;$('play').textContent='▶ Play';return}st.y++},900)};
+  $('dl').onclick=()=>{const L=[['year','fips','state','county','parcels','acres','pct_of_county_land','crop','pasture','forest','other_ag','other_nonag','countries']];for(const ys of Object.values(C)){const d=ys[String(st.y)];if(d&&(!st.st||d.fips.slice(0,2)===st.st))L.push(L[0].map(k=>/[,"]/.test(d[k]||'')?'"'+d[k].replace(/"/g,'""')+'"':d[k]))}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.map(l=>l.join(',')).join('\n')],{type:'text/csv'}));a.download='foreign_held_farmland_'+st.y+'.csv';a.click()};
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw(false));draw(true)});
+}
+</script>
+</body></html>
