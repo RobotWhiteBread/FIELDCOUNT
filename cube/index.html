@@ -20,7 +20,7 @@ h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;color:inherit;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
-<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../about.html">About and sources</a></nav>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
 
 <style>
 h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:750;text-wrap:balance;max-width:24ch}
@@ -49,11 +49,11 @@ select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid 
 .seg button{border:0;border-radius:0;border-right:1px solid var(--rule)}.seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
+<section class="band" style="padding-top:0;padding-bottom:10px" aria-label="Area"><div id="gf"></div></section>
 <section class="band ctl" aria-label="Controls">
   <label>Sector<select id="sec"></select></label>
   <label>Colour by<span class="seg" id="col"><button data-c="series" aria-pressed="true">Series count</button><button data-c="d" aria-pressed="false">Withheld share</button><button data-c="county" aria-pressed="false">County detail</button></span></label>
   <label>Source<span class="seg" id="srcf"><button data-s="all" aria-pressed="true">All</button><button data-s="survey" aria-pressed="false">Surveys</button><button data-s="census" aria-pressed="false">Census</button></span></label>
-  <label><span>State slice: <b id="stl">all states</b></span><input type="range" id="st" min="-1" max="51" value="-1"></label>
 </section>
 
 <style>
@@ -91,6 +91,7 @@ aside{display:grid;gap:14px;align-content:start}
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script src="geofocus.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -98,7 +99,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const SEQ=[[244,236,184],[222,229,150],[189,217,118],[146,199,98],[98,174,86],[58,145,86],[37,114,92],[30,86,98],[29,60,99]];
 const HUE=[[196,128,52],[61,140,74],[70,110,170],[150,90,150],[60,150,150]];
 let D,deckgl,rows=[],sectorOf=[],rowOf=[];
-const st={sec:-1,col:'series',src:'all',state:-1};
+const st={sec:-1,col:'series',src:'all'};let gf,sel=null,zi={};
+function pick(){const a=gf?gf.abbrs():[];if(!a.length){sel=null;zi={};return}sel=new Set();zi={};let k=0;D.states.forEach((s,i)=>{if(a.includes(s)){sel.add(i);zi[i]=k++}})}
 function layout(){ // commodity rows grouped by sector with gaps
   let r=0,prev=-1;rowOf=D.commodities.map(([s],i)=>{if(st.sec>=0&&s!==st.sec)return -1;if(prev!==-1&&s!==prev)r+=6;prev=s;return r++});
   return r}
@@ -110,7 +112,7 @@ function legend(){let h;
   if(st.col==='county')h=`<b>County-level values</b><div class="lab" style="margin-top:4px"><span><i style="display:inline-block;width:12px;height:10px;background:rgb(222,210,160)"></i> state or national only</span></div><div class="lab"><span><i style="display:inline-block;width:12px;height:10px;background:rgb(37,114,92)"></i> county detail published</span></div>`;
   else h=`<b>${st.col==='d'?'Share of values withheld (D)':'Distinct series in the cell'}</b><div class="ramp">${SEQ.map(c=>`<i style="background:rgb(${c})"></i>`).join('')}</div><div class="lab"><span>${st.col==='d'?'none':'1'}</span><span>${st.col==='d'?'all':'100+'}</span></div>`;
   $('legend').innerHTML=h}
-function filtered(){return D.vox.filter(v=>rowOf[v[0]]>=0&&(st.state<0||v[1]===st.state)&&(st.src==='all'||(st.src==='survey'?v[8]:v[7])))}
+function filtered(){return D.vox.filter(v=>rowOf[v[0]]>=0&&(!sel||sel.has(v[1]))&&(st.src==='all'||(st.src==='survey'?v[8]:v[7])))}
 function bars(list){const n=D.year1-D.year0+1,c=new Array(n).fill(0);for(const v of list)c[v[2]]++;const m=Math.max(1,...c);
   $('bars').innerHTML=c.map((x,i)=>`<i title="${D.year0+i}: ${x.toLocaleString()} cells" style="height:${(x/m*100).toFixed(1)}%"></i>`).join('');
   $('y0').textContent=D.year0;$('y1').textContent=D.year1}
@@ -123,21 +125,21 @@ const CUBE=(()=>{const P=[],N=[],I=[];const f=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,
   for(const [n,u,v] of f){const b=P.length/3;for(const [a,c] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(...[0,1,2].map(k=>(n[k]+a*u[k]+c*v[k])/2));N.push(...n)}I.push(b,b+1,b+2,b,b+2,b+3)}
   return {attributes:{POSITION:{value:new Float32Array(P),size:3},NORMAL:{value:new Float32Array(N),size:3}},indices:{value:new Uint16Array(I),size:1}}})();
 const SX=130,SY=210,SZ=80;
-function redraw(){const R=layout(),Y=D.year1-D.year0+1,S=st.state<0?D.states.length:1,list=filtered();
-  const ux=SX/Y,uy=SY/Math.max(R,1),uz=SZ/D.states.length;
+function redraw(){pick();const R=layout(),Y=D.year1-D.year0+1,list=filtered();
+  const ux=SX/Y,uy=SY/Math.max(R,1),uz=SZ/(sel?Math.max(sel.size,6):D.states.length);
   const {SimpleMeshLayer,TextLayer,COORDINATE_SYSTEM}=deck;
   const ticks=[];for(let y=Math.ceil(D.year0/5)*5;y<=D.year1;y+=5)ticks.push({t:String(y),p:[(y-D.year0+.5)*ux-SX/2,SY/2+6,0]});
   const secs=[];let last=-1;D.commodities.forEach(([s],i)=>{if(rowOf[i]>=0&&s!==last){last=s;secs.push({t:D.sectors[s].charAt(0)+D.sectors[s].slice(1).toLowerCase(),p:[-SX/2-4,SY/2-rowOf[i]*uy,0]})}});
   const txt=(id,data,anchor)=>new TextLayer({id,data,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,getText:d=>d.t,getPosition:d=>d.p,getSize:13,getColor:[90,102,92],getTextAnchor:anchor,getAlignmentBaseline:'center',fontFamily:'Inter, sans-serif',billboard:true,parameters:{depthCompare:'always',depthWriteEnabled:false}});
   deckgl.setProps({layers:[new SimpleMeshLayer({id:'v',data:list,mesh:CUBE,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,
-    getPosition:v=>[(v[2]+.5)*ux-SX/2,SY/2-(rowOf[v[0]]+.5)*uy,((st.state<0?v[1]:0)+.5)*uz],
+    getPosition:v=>[(v[2]+.5)*ux-SX/2,SY/2-(rowOf[v[0]]+.5)*uy,((sel?zi[v[1]]:v[1])+.5)*uz],
     getScale:[ux*.82,uy*.82,uz*.82],getColor:colorOf,pickable:true,
-    updateTriggers:{getPosition:[st.sec,st.state],getColor:st.col,getScale:[st.sec,st.state]},
+    updateTriggers:{getPosition:[st.sec,sel?[...sel].join():''],getColor:st.col,getScale:[st.sec,sel?sel.size:0]},
     material:{ambient:.55,diffuse:.6,shininess:8},onHover:i=>{if(i.object)detail(i.object)}}),
     txt('yr',ticks,'middle'),txt('sec',secs,'end')]});
   bars(list);legend();
-  const nC=new Set(list.map(v=>v[0])).size;$('stl').textContent=st.state<0?'all states':D.states[st.state];
-  $('kpis').innerHTML=[[list.length.toLocaleString(),'published cells in view'],[nC.toLocaleString(),'commodities'],[D.states.length-1,'states (+ US level)'],[`${D.year0}–${D.year1}`,'years covered']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
+  const nC=new Set(list.map(v=>v[0])).size;
+  $('kpis').innerHTML=[[list.length.toLocaleString(),'published cells in view'],[nC.toLocaleString(),'commodities'],[sel?sel.size:D.states.length-1,sel?'state'+(sel.size>1?'s':'')+' shown: '+gf.label():'states (+ US level)'],[`${D.year0}–${D.year1}`,'years covered']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('')}
 function seg(id,attr,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st[key]=b.dataset[attr];redraw()})}
 async function getJSON(url){const r=await fetch(url);const rd=r.body.getReader();let n=0,p=[];for(;;){const {done,value}=await rd.read();if(done)break;p.push(value);n+=value.length;$('prog').textContent='coverage data: '+(n/1e6).toFixed(1)+' MB'}return JSON.parse(new TextDecoder().decode(await new Blob(p).arrayBuffer()))}
 async function init(){
@@ -147,7 +149,7 @@ async function init(){
   $('scope').textContent=surveySectors.size<5?`This build covers the Census of Agriculture (2002–2022) and the ${[...surveySectors].map(s=>D.sectors[s].toLowerCase()).join(', ')} survey file. Running the full pipeline adds the crops, animals, demographics and economics surveys, back to the 1800s.`:'This build covers every NASS Quick Stats bulk file: all surveys and every Census of Agriculture.';
   $('sec').innerHTML='<option value="-1">All sectors</option>'+D.sectors.map((s,i)=>`<option value="${i}">${esc(s.charAt(0)+s.slice(1).toLowerCase())}</option>`).join('');
   $('sec').onchange=e=>{st.sec=+e.target.value;redraw()};
-  $('st').max=D.states.length-1;$('st').oninput=e=>{st.state=+e.target.value;redraw()};
+  gf=GeoFocus.mount($('gf'),{simple:true,onChange:()=>redraw()});
   seg('col','c','col');seg('srcf','s','src');
   $('stop').innerHTML=D.stopped.length?D.stopped.map(([s,c,ser,f,l,n])=>`<li>${esc(ser)}<br><em>${f}–${l}</em> <span class="mute">${n} yrs</span></li>`).join(''):'<li class="mute">None in this build. This list fills in once the annual survey files are included.</li>';
   const {Deck,OrbitView,LightingEffect,AmbientLight,DirectionalLight}=deck;

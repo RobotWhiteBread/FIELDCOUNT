@@ -20,7 +20,7 @@ h1,h2,.num{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;color:inherit;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
-<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../about.html">About and sources</a></nav>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
 
 <style>
 .top{padding-bottom:12px}
@@ -35,7 +35,7 @@ h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:
 </style>
 <header class="band top">
   <h1>America's farm economy, raised county by county</h1>
-  <p class="lede">USDA NASS Census of Agriculture, 2017 and 2022, for 3,078 counties. Drag to orbit, scroll to zoom, hover or tap a county. Pick what sets the height and what sets the colour.</p>
+  <p class="lede">USDA NASS Census of Agriculture, 2017 and 2022, for 3,078 counties. Drag to orbit, scroll to zoom, hover or tap a county. Pick what sets the height and what sets the colour, and choose a state, a region or any group of states to focus the map.</p>
   <div class="kpis" id="kpis"><div class="kpi"><b>Loading…</b><span id="prog">county data</span></div></div>
 </header>
 
@@ -51,6 +51,7 @@ select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-o
 .presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mute);width:100%}
 .presets button{font-size:14px;min-height:36px;cursor:pointer}
 </style>
+<section class="band" style="padding-top:0;padding-bottom:10px" aria-label="Area"><div id="gf"></div></section>
 <section class="band ctl" aria-label="Controls">
   <label>Height<select id="hSel"></select></label>
   <label>Colour<select id="cSel"></select></label>
@@ -83,7 +84,7 @@ aside{display:grid;gap:14px;align-content:start}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.fig{min-height:58vh}}
 </style>
 <main class="band stage">
-  <div class="fig" id="fig"><div class="hint">Drag: orbit · Right-drag: pan · Scroll: zoom</div><div class="legend" id="legend"></div></div>
+  <div class="fig" id="fig"><div class="hint">Drag: orbit · Right-drag: pan · Scroll: zoom · Click a grey county to jump to its state</div><div class="legend" id="legend"></div></div>
   <aside>
     <div class="card" id="detail"><h2>Pick a county</h2><p class="mute" style="margin:0;font-size:14px">Hover or tap a block to see its numbers for both census years. Click to pin it.</p></div>
     <div class="card"><h2 id="t10h">Top 10</h2><ol class="top10" id="t10"></ol></div>
@@ -99,6 +100,7 @@ aside{display:grid;gap:14px;align-content:start}
 
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script src="geofocus.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -106,7 +108,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const INTENSIVE=new Set(['size','landval','age']);
 const SEQ=[[244,236,184],[222,229,150],[189,217,118],[146,199,98],[98,174,86],[58,145,86],[37,114,92],[30,86,98],[29,60,99]];
 const DIV=[[140,81,10],[191,129,45],[223,194,125],[246,232,195],[235,235,228],[199,234,229],[128,205,193],[53,151,143],[1,102,94]];
-let D,feats,deckgl,meta,M={};
+let D,feats,deckgl,meta,M={},gf,stateLines=[],span=975;
+const pool=()=>gf&&gf.rescale&&gf.selected.size?Object.entries(D.counties).filter(([f])=>gf.has(f)).map(([,c])=>c):Object.values(D.counties);
 let Y0='2017',Y1='2022';
 const st={h:'sales',c:'netinc',mode:'2022',norm:'tot',pin:null,hover:null};
 const fmt=(v,u)=>{if(v==null)return '–';if(v===-1)return 'withheld';const a=Math.abs(v);
@@ -115,39 +118,44 @@ const fmt=(v,u)=>{if(v==null)return '–';if(v===-1)return 'withheld';const a=Ma
 const val=(c,k,y)=>{if(!c)return null;const v=c[y]?.[k];if(v==null||v===-1)return v;
   return (st.norm==='den'&&!INTENSIVE.has(k)&&c.a)?v/c.a:v};
 const pct=(c,k)=>{const a=c?.[Y0]?.[k],b=c?.[Y1]?.[k];return (a>0&&b!=null&&b>=0)?(b-a)/a:null};
-function quant(k,y){const xs=Object.values(D.counties).map(c=>val(c,k,y)).filter(v=>v!=null&&v>=0).sort((a,b)=>a-b);
+function quant(k,y){const xs=pool().map(c=>val(c,k,y)).filter(v=>v!=null&&v>=0).sort((a,b)=>a-b);
   return SEQ.slice(1).map((_,i)=>xs[Math.floor((i+1)/SEQ.length*xs.length)])}
 let qb,hmax;
 function prep(){const y=st.mode==='chg'?Y1:st.mode;qb=quant(st.c,y);
-  const hs=Object.values(D.counties).map(c=>val(c,st.h,y)).filter(v=>v>0).sort((a,b)=>a-b);hmax=hs[Math.floor(hs.length*.995)]||1}
-function colorOf(c){if(!c)return [205,205,198,120];
+  const hs=pool().map(c=>val(c,st.h,y)).filter(v=>v>0).sort((a,b)=>a-b);hmax=hs[Math.floor(hs.length*.995)]||1}
+function colorOf(c,f){if(f&&!gf.has(f))return [196,198,188,150];if(!c)return [205,205,198,120];
   if(st.mode==='chg'){const p=pct(c,st.c);if(p==null)return [218,218,210,170];const i=Math.max(0,Math.min(8,Math.round(p/0.5*4)+4));return DIV[i]}
   const v=val(c,st.c,st.mode);if(v===-1)return [150,150,146,255];if(v==null)return [205,205,198,160];
   let i=0;while(i<qb.length&&v>=qb[i])i++;return SEQ[i]}
-function elevOf(c){const y=st.mode==='chg'?Y1:st.mode;const v=val(c,st.h,y);if(!(v>0))return 0.3;return Math.sqrt(Math.min(v,hmax)/hmax)*70}
+function elevOf(c,f){if(f&&!gf.has(f))return 0;const y=st.mode==='chg'?Y1:st.mode;const v=val(c,st.h,y);if(!(v>0))return 0.3;return Math.sqrt(Math.min(v,hmax)/hmax)*70*Math.max(0.16,Math.min(1,Math.pow(span/975,0.6)))}
 function legend(){const m=M[st.c],u=st.norm==='den'&&!INTENSIVE.has(st.c)?' per sq mi':'';
   const rmp=(st.mode==='chg'?DIV:SEQ).map(c=>`<i style="background:rgb(${c})"></i>`).join('');
   const lo=st.mode==='chg'?'−50% or less':fmt(qb[0],m.unit),hi=st.mode==='chg'?'+50% or more':fmt(qb[qb.length-1],m.unit);
   $('legend').innerHTML=`<b>Height:</b> ${esc(M[st.h].label)}${INTENSIVE.has(st.h)?'':esc(st.norm==='den'?' per sq mi':'')}<br><b>Colour:</b> ${esc(m.label)}${esc(u)}${st.mode==='chg'?', change '+Y0+'→'+Y1.slice(2):', '+st.mode+' (ninths)'}<div class="ramp">${rmp}</div><div class="lab"><span>${esc(lo)}</span><span>${esc(hi)}</span></div>`}
-function top10(){const y=st.mode==='chg'?Y1:st.mode;const rows=Object.entries(D.counties).map(([f,c])=>[f,c,val(c,st.h,y)]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,10);
-  $('t10h').textContent='Top 10: '+M[st.h].label+(st.norm==='den'&&!INTENSIVE.has(st.h)?' per sq mi':'');
+function top10(){const y=st.mode==='chg'?Y1:st.mode;const rows=Object.entries(D.counties).filter(([f])=>gf.has(f)).map(([f,c])=>[f,c,val(c,st.h,y)]).filter(r=>r[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,10);
+  $('t10h').textContent='Top 10'+(gf.selected.size?' in '+gf.label():'')+': '+M[st.h].label+(st.norm==='den'&&!INTENSIVE.has(st.h)?' per sq mi':'');
   $('t10').innerHTML=rows.map(([f,c,v])=>`<li><button data-f="${esc(f)}"><span>${esc(c.n)}</span><em>${esc(fmt(v,M[st.h].unit))}</em></button></li>`).join('')}
 function detail(f){const c=D.counties[f];if(!c){return}
   const rows=D.meta.map(m=>{const p=pct(c,m.k);const cl=p==null?'':p>=0?'up':'dn';
     return `<tr><td>${esc(m.label)}</td><td>${esc(fmt(c[Y1][m.k],m.unit))} <span class="${cl}" style="font-size:12px">${p==null?'':(p>=0?'+':'')+Math.round(p*100)+'%'}</span></td></tr>`}).join('');
   $('detail').innerHTML=`<h2>${esc(c.n)}</h2><p class="mute" style="margin:0 0 6px;font-size:13px">${c.a?esc(c.a.toLocaleString())+' sq mi · ':''}${Y1} value, change vs ${Y0}${st.pin===f?' · pinned':''}</p><table>${rows}</table>`}
-function layers(){const {GeoJsonLayer,COORDINATE_SYSTEM}=deck;const key=st.h+st.c+st.mode+st.norm;
-  return [new GeoJsonLayer({id:'c',data:feats,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,extruded:true,pickable:true,wireframe:false,
-    getElevation:f=>elevOf(D.counties[f.id]),getFillColor:f=>{const col=colorOf(D.counties[f.id]);return f.id===st.pin?[232,37,26]:col},
+function layers(){const {GeoJsonLayer,PathLayer,COORDINATE_SYSTEM}=deck;const key=st.h+st.c+st.mode+st.norm+[...gf.selected].join()+gf.ghost+gf.rescale;
+  const data=gf.ghost?feats:feats.filter(f=>gf.has(f.id));
+  return [new GeoJsonLayer({id:'c',data,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,extruded:true,pickable:true,wireframe:false,
+    getElevation:f=>elevOf(D.counties[f.id],f.id),getFillColor:f=>{const col=colorOf(D.counties[f.id],f.id);return f.id===st.pin?[232,37,26]:col},
     getLineColor:[0,0,0,0],material:{ambient:.55,diffuse:.6,shininess:20},
     updateTriggers:{getElevation:key,getFillColor:key+st.pin},transitions:{getElevation:600},
     onHover:i=>{const f=i.object?.id;if(f&&f!==st.hover){st.hover=f;if(!st.pin)detail(f)}},
-    onClick:i=>{const f=i.object?.id;st.pin=(f&&st.pin!==f)?f:null;if(f)detail(f);redraw()}})]}
-function redraw(){prep();deckgl.setProps({layers:layers()});legend();top10()}
-function kpis(){const a=D.national[Y0],b=D.national[Y1];
-  const k=[['farms','Farms'],['acres','Acres in farms'],['sales','Products sold'],['netinc','Net cash farm income'],['govt','Federal payments'],['age','Avg producer age']];
+    onClick:i=>{const f=i.object?.id;if(f&&!gf.has(f)){gf.set([String(f).slice(0,2)]);return}st.pin=(f&&st.pin!==f)?f:null;if(f)detail(f);redraw()}}),
+    new PathLayer({id:'st',data:stateLines,coordinateSystem:COORDINATE_SYSTEM.CARTESIAN,getPath:d=>d,getColor:[40,48,42,170],widthUnits:'pixels',getWidth:1.2})]}
+function fly(){const r=GeoFocus.fit(feats,f=>gf.has(f),$('fig').clientWidth,$('fig').clientHeight);if(!r)return;span=r.span;
+  deckgl.setProps({initialViewState:{target:r.target,zoom:r.zoom,rotationOrbit:-8,rotationX:42,minZoom:-1,maxZoom:9,transitionDuration:900}})}
+function redraw(){prep();deckgl.setProps({layers:layers()});legend();top10();kpis()}
+function kpis(){let a=D.national[Y0],b=D.national[Y1];const sel=gf&&gf.selected.size;
+  if(sel){const sum=y=>{const o={};for(const [f,c] of Object.entries(D.counties)){if(!gf.has(f)||!c[y])continue;for(const x of ['farms','acres','sales','netinc','govt']){const v=c[y][x];if(v>0||(x==='netinc'&&v!=null&&v!==-1))o[x]=(o[x]||0)+v}}return o};a=sum(Y0);b=sum(Y1)}
+  const k=[['farms','Farms'],['acres','Acres in farms'],['sales','Products sold'],['netinc','Net cash farm income'],['govt','Federal payments'],['age','Avg producer age']].filter(r=>!sel||r[0]!=='age');const where=sel?gf.label()+' (sum of counties), ':'';
   $('kpis').innerHTML=k.map(([x,l])=>{const p=(b[x]-a[x])/a[x];const ch=x==='age'?((b[x]-a[x])>=0?'+':'')+(b[x]-a[x]).toFixed(1)+' yrs':(p>=0?'+':'')+(p*100).toFixed(1)+'%';
-    return `<div class="kpi"><b>${esc(fmt(b[x],M[x].unit))}</b><span>${esc(l)}, ${Y1} · <span class="${p>=0?'up':'dn'}">${esc(ch)}</span> vs ${Y0}</span></div>`}).join('')}
+    return `<div class="kpi"><b>${esc(fmt(b[x],M[x].unit))}</b><span>${esc(where+l)}, ${Y1} · <span class="${p>=0?'up':'dn'}">${esc(ch)}</span> vs ${Y0}</span></div>`}).join('')}
 function seg(id,attr,keyName){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st[keyName]=b.dataset[attr];redraw();if(st.pin)detail(st.pin)})}
 async function getJSON(url,label){const r=await fetch(url);const rd=r.body.getReader();let n=0,parts=[];
@@ -165,12 +173,14 @@ async function init(){
   seg('mode','m','mode');seg('norm','n','norm');
   document.querySelector('.presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [h,c]=b.dataset.p.split(',');st.h=h;st.c=c;$('hSel').value=h;$('cSel').value=c;redraw()});
   $('t10').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pin=b.dataset.f;detail(st.pin);redraw()});
-  kpis();
   const fc=topojson.feature(topo,topo.objects.counties);
   const flip=r=>r.map(p=>[p[0]-487.5,305-p[1]]);
   for(const f of fc.features){const g=f.geometry;if(!g)continue;
     if(g.type==='Polygon')g.coordinates=g.coordinates.map(flip);else g.coordinates=g.coordinates.map(p=>p.map(flip))}
   feats=fc.features.filter(f=>f.geometry);
+  const mesh=topojson.mesh(topo,topo.objects.states,(x,y)=>x!==y);stateLines=mesh.coordinates.map(l=>l.map(p=>[p[0]-487.5,305-p[1],0.2]));
+  const cn={};for(const [f,c] of Object.entries(D.counties))cn[f]=c.n;
+  gf=GeoFocus.mount($('gf'),{counties:cn,onCounty:f=>{st.pin=f;detail(f);redraw()},onChange:()=>{fly();redraw()}});
   const {Deck,OrbitView,LightingEffect,AmbientLight,DirectionalLight}=deck;
   const light=new LightingEffect({a:new AmbientLight({intensity:1}),d:new DirectionalLight({color:[255,250,235],intensity:1.4,direction:[-1,-2,-3]})});
   const w=$('fig').clientWidth;
@@ -182,7 +192,7 @@ async function init(){
     layers:[]});
   // legend + hint sit above the canvas
   $('fig').append($('legend'));
-  redraw();
+  if(gf.selected.size)fly();redraw();
 }
 init();
 }
