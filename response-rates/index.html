@@ -8,7 +8,7 @@
 <style>
 /* VOICE: a plain public ledger; exact, sourced, no spin.
    IDEA: the attendance sheet of American farm statistics: who answered, survey by survey, year by year.
-   PICTURE: one line per survey falling across the years, the selected survey drawn strong.
+   PICTURE: a 3D landscape of columns, survey (or state) by year, height = share who answered; a state map that plays through the years; the line chart below for exact reading.
    COLOUR and TYPE: site tokens; soil brown marks decline, green the selected line; Archivo condensed + Inter.
    LAYOUT: nav, finding and key figures, chart, filterable table, downloads and method. */
 :root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237)}
@@ -23,7 +23,7 @@ a{color:inherit}
 </style></head><body>
 
 <style>.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;letter-spacing:.02em;margin-right:auto}.topnav a{text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}</style>
-<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="./" aria-current="page">Response rates</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="./" aria-current="page">Response rates</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About and sources</a></nav>
 
 <style>
 h1{font-size:clamp(32px,4.6vw,50px);line-height:1.05;margin:0 0 10px;font-weight:750;text-wrap:balance;max-width:24ch}
@@ -51,10 +51,53 @@ select:focus-visible,input:focus-visible,.btn:focus-visible{outline:2px solid va
 .btn{display:inline-flex;align-items:center;text-decoration:none}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 </style>
+
+<style>
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media(max-width:860px){.l3{grid-template-columns:minmax(0,1fr)}}
+.fig3{position:relative;height:clamp(420px,52vw,620px);background:var(--panel);border:1px solid var(--rule);border-radius:10px;overflow:hidden;touch-action:none}
+.fig3 canvas{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.leg3{position:absolute;left:12px;top:12px;background:color-mix(in srgb,var(--panel) 90%,transparent);padding:8px 10px;border-radius:6px;font-size:13px;pointer-events:none;max-width:calc(100% - 24px)}
+.ramp{display:flex;height:10px;width:220px;max-width:100%;margin:4px 0 2px}.ramp i{flex:1}.rl{display:flex;justify-content:space-between;gap:8px}
+.hint3{position:absolute;right:12px;top:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.side{display:grid;gap:12px;align-content:start}
+.card3{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px;font-size:14px}
+.card3 h3{font-family:Archivo,sans-serif;font-stretch:80%;font-size:22px;line-height:1.1;margin:0 0 6px}
+.card3 table{width:100%;border-collapse:collapse}.card3 td{padding:3px 0;border-bottom:1px solid var(--rule);white-space:normal}.card3 td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cap3{font-size:17px;max-width:80ch;margin:0 0 12px}
+#yr3{accent-color:var(--neg);min-height:44px;width:min(360px,70vw)}
+.yrl{font-family:Archivo,sans-serif;font-stretch:80%;font-size:28px;line-height:1;min-width:3.5ch}
+</style>
+<section class="band" style="padding-top:0" aria-label="Response rate landscape"><div class="wrap">
+  <h2 style="font-size:28px;margin:0 0 4px">Every survey, every year, at once</h2>
+  <p class="note" style="margin:0 0 14px;font-size:15px">Each column is one published response rate: how many of the farms NASS asked actually answered. Taller and greener means more answered; short brown columns are where response has fallen. Pick a view, then drag to turn it, scroll to zoom and tap a column for its numbers and source.</p>
+  <div class="ctl">
+    <label>View<span class="seg" id="v3"><button data-v="nat" aria-pressed="true">All surveys, U.S.</button><button data-v="st" aria-pressed="false">One survey, by state</button><button data-v="map" aria-pressed="false">Map</button></span></label>
+    <label id="s3w" hidden>Survey<select id="s3"></select></label>
+    <label>Colour<span class="seg" id="c3"><button data-c="rate" aria-pressed="true">Response rate</button><button data-c="chg" aria-pressed="false">Change since first year</button></span></label>
+    <label>Order rows<select id="o3"><option value="last">Latest rate, lowest in front</option><option value="drop">Biggest drop in front</option><option value="name">A to Z</option></select></label>
+    <label id="yw" hidden>Year<span style="display:flex;gap:10px;align-items:center"><input type="range" id="yr3" step="1"><span class="yrl" id="yrl"></span><button id="play3">▶ Play</button></span></label>
+    <button id="dl3">Download this view (CSV)</button>
+  </div>
+  <p class="cap3" id="cap3" aria-live="polite"></p>
+  <div class="l3">
+    <div class="fig3" id="fig3"><div class="hint3">Drag: turn · Right-drag: pan · Scroll: zoom · Tap a column</div><div class="leg3" id="leg3"></div></div>
+    <div class="side">
+      <div class="card3" id="det3"><h3>Tap a column</h3><p style="margin:0;color:var(--mute)">Its survey, year, response rate, sample size and the NASS document it came from appear here.</p></div>
+      <div class="card3"><h3 id="rk3h">Lowest response now</h3><table id="rk3"></table></div>
+    </div>
+  </div>
+  <p class="note" id="n3"></p>
+</div></section>
 <section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:28px;margin:0 0 10px">One survey up close</h2>
   <div class="ctl">
     <label>Survey<select id="rep"></select></label>
     <label>Geography<select id="geo"></select></label>
+    <label>Year<select id="yf"><option value="">All years</option></select></label>
+    <label>Rate below (%)<input id="rmax" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="any" style="min-width:0;width:7em"></label>
     <label>Search<input id="q" type="search" placeholder="report, state, year" autocomplete="off"></label>
     <a class="btn" href="response_rates.csv" download>Download CSV</a>
     <a class="btn" href="response_rates_long.csv" download>All parsed table cells (CSV)</a>
@@ -71,10 +114,12 @@ th{font-size:13px;color:var(--mute);font-weight:600;position:sticky;top:0;backgr
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .more{margin-top:10px}
 .empty{padding:28px;text-align:center;color:var(--mute)}
+button.sort{all:unset;cursor:pointer;color:inherit;font:inherit}button.sort:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.sort[data-dir=asc]::after{content:" \25B2";font-size:10px}button.sort[data-dir=desc]::after{content:" \25BC";font-size:10px}
 </style>
 <section class="band" style="padding-top:0"><div class="wrap">
   <h2 style="font-size:28px;margin:0 0 10px">The table</h2>
-  <div class="scroll"><table><thead><tr><th>Survey</th><th>Geography</th><th class="n">Year</th><th class="n">Response rate</th><th class="n">Sample size</th><th>Source</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th><button class="sort" data-k="survey">Survey</button></th><th><button class="sort" data-k="geography">Geography</button></th><th class="n"><button class="sort" data-k="year">Year</button></th><th class="n"><button class="sort" data-k="response_rate_pct">Response rate</button></th><th class="n"><button class="sort" data-k="sample_size">Sample size</button></th><th>Source</th></tr></thead><tbody id="tb"></tbody></table></div>
   <button class="more" id="more" hidden>Show more rows</button>
   <p class="note" id="count"></p>
 </div></section>
@@ -93,10 +138,12 @@ function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;
   if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
   else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}
   if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length===h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
-let D=[],shown=200;const st={rep:'',geo:'United States',q:''};
-const key=r=>r.report+' · '+r.survey+(r.reference?' ('+r.reference+')':'');
-function filtered(){const q=st.q.toLowerCase();return D.filter(r=>(!st.rep||key(r)===st.rep)&&(!st.geo||r.geography===st.geo)&&(!q||(r.report+' '+r.survey+' '+(r.reference||'')+' '+r.geography+' '+r.year).toLowerCase().includes(q)))
-  .sort((a,b)=>b.year-a.year||a.report.localeCompare(b.report))}
+let D=[],shown=200;const st={rep:'',geo:'United States',q:'',yr:'',rmax:'',sk:'year',sd:'desc'};
+const key=r=>r.report+' · '+r.survey+(r.reference&&!/^Sample Size/i.test(r.reference)?' ('+r.reference+')':'');
+const NUMK=new Set(['year','response_rate_pct','sample_size']);
+function filtered(){const q=st.q.toLowerCase(),mx=st.rmax===''?null:+st.rmax,k=st.sk,dir=st.sd==='asc'?1:-1;
+  return D.filter(r=>(!st.rep||key(r)===st.rep)&&(!st.geo||r.geography===st.geo)&&(!st.yr||r.year===st.yr)&&(mx==null||+r.response_rate_pct<mx)&&(!q||(r.report+' '+r.survey+' '+(r.reference||'')+' '+r.geography+' '+r.year).toLowerCase().includes(q)))
+  .sort((a,b)=>{const x=NUMK.has(k)?(a[k]===''?-1:+a[k]):String(a[k]),y=NUMK.has(k)?(b[k]===''?-1:+b[k]):String(b[k]);return (NUMK.has(k)?x-y:x.localeCompare(y))*dir||b.year-a.year||a.report.localeCompare(b.report)})}
 function table(){const rows=filtered();const tb=$('tb');
   if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="empty">${D.length?'No rows match these filters.':'No response rates harvested yet. They appear here after the first harvest run.'}</td></tr>`;$('more').hidden=true;$('count').textContent='';return}
   tb.innerHTML=rows.slice(0,shown).map(r=>`<tr><td>${esc(r.survey)}${r.reference?` <span style="color:var(--mute)">${esc(r.reference)}</span>`:''}</td><td>${esc(r.geography)}</td><td class="n">${esc(r.year)}</td><td class="n">${esc((+r.response_rate_pct).toFixed(1))}%</td><td class="n">${r.sample_size?esc((+r.sample_size).toLocaleString()):''}</td><td>${r.source_document?`<a href="${esc(r.source_document)}">NASS document</a>`:''}</td></tr>`).join('');
@@ -125,15 +172,116 @@ function kpis(){const nat=D.filter(r=>r.geography==='United States');const surve
   $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('')}
 function fill(){const reps=[...new Set(D.map(key))].sort();$('rep').innerHTML='<option value="">All surveys</option>'+reps.map(r=>`<option>${esc(r)}</option>`).join('');
   const geos=[...new Set(D.map(r=>r.geography))].sort((a,b)=>(b==='United States')-(a==='United States')||a.localeCompare(b));
-  $('geo').innerHTML='<option value="">All geographies</option>'+geos.map(g=>`<option${g===st.geo?' selected':''}>${esc(g)}</option>`).join('')}
+  $('geo').innerHTML='<option value="">All geographies</option>'+geos.map(g=>`<option${g===st.geo?' selected':''}>${esc(g)}</option>`).join('');
+  const yrs=[...new Set(D.map(r=>r.year))].sort().reverse();$('yf').innerHTML='<option value="">All years</option>'+yrs.map(y=>`<option>${esc(y)}</option>`).join('');
+  const yb=document.querySelector('button.sort[data-k=year]');yb.dataset.dir='desc';yb.parentElement.setAttribute('aria-sort','descending')}
 $('rep').onchange=e=>{st.rep=e.target.value;shown=200;table();chart()};
 $('geo').onchange=e=>{st.geo=e.target.value;shown=200;table()};
 $('q').oninput=e=>{st.q=e.target.value;shown=200;table()};
+$('yf').onchange=e=>{st.yr=e.target.value;shown=200;table()};
+$('rmax').oninput=e=>{st.rmax=e.target.value;shown=200;table()};
+document.querySelector('thead').addEventListener('click',e=>{const b=e.target.closest('button.sort');if(!b)return;const k=b.dataset.k;
+  st.sd=st.sk===k?(st.sd==='asc'?'desc':'asc'):(NUMK.has(k)?'desc':'asc');st.sk=k;
+  for(const x of document.querySelectorAll('button.sort')){if(x===b){x.dataset.dir=st.sd;x.parentElement.setAttribute('aria-sort',st.sd==='asc'?'ascending':'descending')}else{delete x.dataset.dir;x.parentElement.removeAttribute('aria-sort')}}
+  shown=200;table()});
 $('more').onclick=()=>{shown+=500;table()};
 const ro=new ResizeObserver(()=>chart());ro.observe($('fig'));
 fetch('response_rates.csv').then(r=>r.ok?r.text():'').then(t=>{D=t?parseCSV(t):[];fill();kpis();table();chart();
   fetch('response_rates.csv',{method:'HEAD'}).then(r=>{const lm=r.headers.get('last-modified');if(lm){$('built').textContent=new Date(lm).toLocaleDateString();$('builtwrap').hidden=false}}).catch(()=>{})})
  .catch(()=>{D=[];table();chart()});
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.2.11/dist.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEQ=[[140,81,10],[180,118,38],[212,166,95],[236,212,165],[222,233,222],[163,213,201],[92,176,166],[36,135,130],[1,94,90]];
+const DIV=[[127,59,8],[179,88,6],[224,130,20],[253,184,99],[238,238,232],[216,218,235],[178,171,210],[128,115,172],[84,39,136]];
+const ABBR={"Alabama":"AL","Alaska":"AK","Arizona":"AZ","Arkansas":"AR","California":"CA","Colorado":"CO","Connecticut":"CT","Delaware":"DE","Florida":"FL","Georgia":"GA","Hawaii":"HI","Idaho":"ID","Illinois":"IL","Indiana":"IN","Iowa":"IA","Kansas":"KS","Kentucky":"KY","Louisiana":"LA","Maine":"ME","Maryland":"MD","Massachusetts":"MA","Michigan":"MI","Minnesota":"MN","Mississippi":"MS","Missouri":"MO","Montana":"MT","Nebraska":"NE","Nevada":"NV","New Hampshire":"NH","New Jersey":"NJ","New Mexico":"NM","New York":"NY","North Carolina":"NC","North Dakota":"ND","Ohio":"OH","Oklahoma":"OK","Oregon":"OR","Pennsylvania":"PA","Rhode Island":"RI","South Carolina":"SC","South Dakota":"SD","Tennessee":"TN","Texas":"TX","Utah":"UT","Vermont":"VT","Virginia":"VA","Washington":"WA","West Virginia":"WV","Wisconsin":"WI","Wyoming":"WY"};
+const FIPS={AL:"01",AK:"02",AZ:"04",AR:"05",CA:"06",CO:"08",CT:"09",DE:"10",FL:"12",GA:"13",HI:"15",ID:"16",IL:"17",IN:"18",IA:"19",KS:"20",KY:"21",LA:"22",ME:"23",MD:"24",MA:"25",MI:"26",MN:"27",MS:"28",MO:"29",MT:"30",NE:"31",NV:"32",NH:"33",NJ:"34",NM:"35",NY:"36",NC:"37",ND:"38",OH:"39",OK:"40",OR:"41",PA:"42",RI:"44",SC:"45",SD:"46",TN:"47",TX:"48",UT:"49",VT:"50",VA:"51",WA:"53",WV:"54",WI:"55",WY:"56"};
+function parseCSV(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){r.push(f);f=''}else if(c=='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!='\r')f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}const h=rows.shift()||[];return rows.filter(x=>x.length===h.length).map(x=>Object.fromEntries(h.map((k,i)=>[k,x[i]])))}
+// one name per survey: NASS writes the same survey several ways across years ("Off-Farm"/"Off Farm", with or without "Survey")
+const norm=s=>s.replace(/-/g,' ').replace(/\s+Survey$/i,'').replace(/\s+/g,' ').trim();
+const sname=r=>{const ref=/^Sample Size/i.test(r.reference||'')?'':(r.reference||'');return norm(r.survey)+(ref?' ('+ref+')':'')};
+let S={},conflicts=0,feats=null,deckgl=null;const st={v:'nat',s:'',c:'rate',o:'last',y:null,pin:null};
+function build(D){const cell={};
+  for(const r of D){const v=+r.response_rate_pct;if(!(v>=0&&v<=100))continue;const k=sname(r)+'|'+r.geography+'|'+r.year;(cell[k]??=[]).push(r)}
+  for(const [k,rs] of Object.entries(cell)){const vals=[...new Set(rs.map(r=>(+r.response_rate_pct).toFixed(1)))];
+    if(vals.length>1){conflicts++;continue}   // two NASS documents disagree: left out of the 3D view, kept in the table
+    const [sv,g,y]=k.split('|');const r=rs[0];((S[sv]??={})[g]??={})[y]={v:+r.response_rate_pct,n:r.sample_size,src:r.source_document,pub:r.source_published,rep:r.report}}}
+const yearsOf=o=>Object.keys(o).map(Number).sort((a,b)=>a-b);
+function rowsFor(){if(st.v==='nat'){return Object.entries(S).filter(([,g])=>{const u=g['United States'];return u&&Object.keys(u).length>=3&&Math.max(...Object.keys(u).map(Number))>=2019}).map(([sv,g])=>({name:sv,d:g['United States']}))}
+  const g=S[st.s]||{};return Object.entries(g).filter(([geo])=>ABBR[geo]).map(([geo,d])=>({name:geo,ab:ABBR[geo],d}))}
+function stats(r){const ys=yearsOf(r.d);r.y0=ys[0];r.y1=ys[ys.length-1];r.first=r.d[r.y0].v;r.last=r.d[r.y1].v;r.drop=r.last-r.first;return r}
+const colorOf=(r,y)=>{const v=r.d[y].v;if(st.c==='chg'){const dd=v-r.first;return DIV[Math.max(0,Math.min(8,Math.round(dd/20*4)+4))]}return SEQ[Math.max(0,Math.min(8,Math.floor((v-20)/70*9)))]};
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function grid(){let rows=rowsFor().map(stats);if(!rows.length)return null;
+  if(st.o==='last')rows.sort((a,b)=>b.last-a.last);else if(st.o==='drop')rows.sort((a,b)=>b.drop-a.drop);else rows.sort((a,b)=>b.name.localeCompare(a.name));
+  const yrs=[...new Set(rows.flatMap(r=>yearsOf(r.d)))].sort((a,b)=>a-b),y0=yrs[0],y1=yrs[yrs.length-1];
+  const DX=st.v==='nat'?40:80,DY=st.v==='nat'?34:30,n=rows.length,X=y=>(y-(y0+y1)/2)*DX,Y=i=>((n-1)/2-i)*DY,HZ=2.2;
+  const cols=[],labels=[],ticks=[];
+  rows.forEach((r,i)=>{for(const y of yearsOf(r.d))cols.push({pos:[X(y),Y(i)],h:r.d[y].v*HZ,col:colorOf(r,y),r,y});
+    labels.push({pos:[X(y1)+DX*0.9,Y(i),0],t:r.name})});
+  for(let y=y0;y<=y1;y++)if((y-y0)%(y1-y0>10?2:1)===0)ticks.push({pos:[X(y),Y(n-1)-DY*1.2,0],t:String(y)});
+  return {rows,cols,labels,ticks,y0,y1,DX,DY,span:Math.max((y1-y0+4)*DX,n*DY)}}
+function layersGrid(G){const ink=dark()?[233,237,228]:[24,32,26],mute=dark()?[154,165,150]:[91,102,92];const C=deck.COORDINATE_SYSTEM.CARTESIAN;
+  return [new deck.ColumnLayer({id:'cols',data:G.cols,coordinateSystem:C,diskResolution:4,angle:45,radius:Math.min(G.DX,G.DY)*0.42,extruded:true,pickable:true,
+      getPosition:d=>d.pos,getElevation:d=>d.h,getFillColor:d=>st.pin&&st.pin!==d.r.name?[...d.col,70]:d.col,material:{ambient:.55,diffuse:.6,shininess:16},
+      updateTriggers:{getFillColor:[st.c,st.pin]},onClick:i=>{if(i.object){st.pin=st.pin===i.object.r.name?null:i.object.r.name;detail(i.object.r,i.object.y);draw(false)}}}),
+    new deck.TextLayer({id:'lab',data:G.labels,coordinateSystem:C,getPosition:d=>d.pos,getText:d=>d.t,getSize:G.rows.length>30?11.5:13,getColor:ink,getTextAnchor:'start',getAlignmentBaseline:'center',fontFamily:'Inter, system-ui, sans-serif',characterSet:'auto'}),
+    new deck.TextLayer({id:'tick',data:G.ticks,coordinateSystem:C,getPosition:d=>d.pos,getText:d=>d.t,getSize:12,getColor:mute,getTextAnchor:'middle',fontFamily:'Inter, system-ui, sans-serif'})]}
+function layersMap(){const rows=rowsFor().map(stats);const by={};for(const r of rows)by[FIPS[r.ab]]=r;const C=deck.COORDINATE_SYSTEM.CARTESIAN,y=st.y;
+  return [new deck.GeoJsonLayer({id:'states',data:feats,coordinateSystem:C,extruded:true,pickable:true,wireframe:true,getLineColor:dark()?[18,21,16]:[255,255,255],
+    getElevation:f=>{const r=by[f.id];return r&&r.d[y]?Math.max(1,(r.d[y].v-15)*1.5):0.5},getFillColor:f=>{const r=by[f.id];return r&&r.d[y]?colorOf(r,y):dark()?[60,66,58]:[214,216,206]},
+    material:{ambient:.55,diffuse:.6,shininess:16},updateTriggers:{getElevation:[st.s,y],getFillColor:[st.s,y,st.c]},transitions:{getElevation:500},
+    onClick:i=>{const r=by[i.object?.id];if(r){detail(r,r.d[y]?y:r.y1)}}})]}
+function legend(){const ramp=(st.c==='chg'?DIV:SEQ).map(c=>`<i style="background:rgb(${c})"></i>`).join('');
+  $('leg3').innerHTML=`<b>Height:</b> response rate (%)<br><b>Colour:</b> ${st.c==='chg'?'change since the row’s first published year':'response rate'}<div class="ramp">${ramp}</div><div class="rl"><span>${st.c==='chg'?'−20 pts or more':'20% or less'}</span><span>${st.c==='chg'?'+20 pts or more':'90% or more'}</span></div>`}
+function caption(rows){if(!rows.length){$('cap3').textContent='No response rates for this choice.';return}
+  const fell=rows.filter(r=>r.y1>r.y0&&r.drop<0).length,both=rows.filter(r=>r.y1>r.y0).length,lo=rows.slice().sort((a,b)=>a.last-b.last)[0],big=rows.filter(r=>r.y1>r.y0).sort((a,b)=>a.drop-b.drop)[0];
+  const what=st.v==='nat'?'national surveys still running':'states in the '+st.s+' survey';
+  let t=`${rows.length} ${what}. ${fell} of ${both} with more than one year now get a lower response than in their first published year.`;
+  if(big)t+=` Biggest drop: ${big.name}, ${big.first.toFixed(0)}% in ${big.y0} to ${big.last.toFixed(0)}% in ${big.y1}.`;
+  if(lo)t+=` Lowest now: ${lo.name}, ${lo.last.toFixed(0)}% in ${lo.y1}.`;$('cap3').textContent=t}
+function rank(rows){$('rk3h').textContent='Lowest response, latest year';$('rk3').innerHTML=rows.slice().sort((a,b)=>a.last-b.last).slice(0,10).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.last.toFixed(1)}% <span style="color:var(--mute)">${r.y1}</span></td></tr>`).join('')}
+function detail(r,y){const c=r.d[y];const ys=yearsOf(r.d);
+  $('det3').innerHTML=`<h3>${esc(r.name)}</h3><p style="margin:0 0 6px;color:var(--mute)">${esc(st.v==='nat'?'United States':st.s)}</p><table>${ys.slice().reverse().map(yy=>`<tr${yy===y?' style="font-weight:600"':''}><td>${yy}</td><td>${r.d[yy].v.toFixed(1)}%${r.d[yy].n?` <span style="color:var(--mute)">of ${(+r.d[yy].n).toLocaleString()}</span>`:''}</td></tr>`).join('')}</table>
+  <p style="margin:8px 0 0">${c&&c.src?`<a href="${esc(c.src)}" target="_blank" rel="noopener">NASS source for ${y}</a> (${esc(c.rep)}, published ${esc(c.pub)})`:''}</p>`}
+function fly(span,map){const w=$('fig3').clientWidth;deckgl.setProps({initialViewState:map?{target:[0,-10,0],rotationOrbit:-8,rotationX:40,zoom:Math.log2(w/1050),minZoom:-2,maxZoom:6,transitionDuration:600}:
+  {target:[span*0.12,0,50],rotationOrbit:-12,rotationX:st.v==='nat'?46:60,zoom:Math.log2(w/(span*(st.v==='nat'?1.55:1.45))),minZoom:-4,maxZoom:6,transitionDuration:600}})}
+function csv(rows){const L=[['view','survey','geography','year','response_rate_pct','sample_size','source_document']];
+  for(const r of rows)for(const y of yearsOf(r.d))L.push([st.v,'"'+(st.v==='nat'?r.name:st.s).replace(/"/g,'""')+'"','"'+(st.v==='nat'?'United States':r.name)+'"',y,r.d[y].v,r.d[y].n||'',r.d[y].src||'']);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.map(l=>l.join(',')).join('\n')],{type:'text/csv'}));a.download='response_rates_'+st.v+'.csv';a.click()}
+let cur=[];
+function draw(refit){$('s3w').hidden=st.v==='nat';$('yw').hidden=st.v!=='map';$('o3').parentElement.hidden=st.v==='map';legend();
+  if(st.v==='map'){cur=rowsFor().map(stats);const ys=[...new Set(cur.flatMap(r=>yearsOf(r.d)))].sort((a,b)=>a-b);if(!ys.length){deckgl.setProps({layers:[]});caption([]);return}
+    if(st.y==null||!ys.includes(st.y))st.y=ys[ys.length-1];$('yr3').min=ys[0];$('yr3').max=ys[ys.length-1];$('yr3').value=st.y;$('yrl').textContent=st.y;
+    deckgl.setProps({layers:layersMap()});if(refit)fly(0,true);caption(cur);rank(cur);return}
+  const G=grid();if(!G){deckgl.setProps({layers:[]});caption([]);return}cur=G.rows;deckgl.setProps({layers:layersGrid(G)});if(refit)fly(G.span,false);caption(G.rows);rank(G.rows)}
+function seg(id,attr,key){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);st[key]=b.dataset[attr];st.pin=null;draw(key==='v')})}
+Promise.all([fetch('response_rates.csv').then(r=>r.text()),fetch('../explorer/counties.json').then(r=>r.ok?r.json():null).catch(()=>null)]).then(([t,topo])=>{
+  build(parseCSV(t));
+  if(topo){const fc=topojson.feature(topo,topo.objects.states);const flip=r=>r.map(p=>[p[0]-487.5,305-p[1]]);
+    for(const f of fc.features){const g=f.geometry;if(!g)continue;if(g.type==='Polygon')g.coordinates=g.coordinates.map(flip);else g.coordinates=g.coordinates.map(p=>p.map(flip))}feats=fc.features.filter(f=>f.geometry)}
+  else $('v3').querySelector('[data-v=map]').hidden=true;
+  const sv=Object.entries(S).map(([k,g])=>[k,Object.keys(g).filter(x=>ABBR[x]).length,Object.values(g).reduce((a,d)=>a+Object.keys(d).length,0)]).filter(x=>x[1]>=10).sort((a,b)=>b[2]-a[2]);
+  st.s=sv.length?sv[0][0]:'';$('s3').innerHTML=sv.map(([k,n])=>`<option value="${esc(k)}">${esc(k)} (${n} states)</option>`).join('');
+  $('s3').onchange=e=>{st.s=e.target.value;st.pin=null;draw(true)};$('o3').onchange=e=>{st.o=e.target.value;draw(false)};
+  $('yr3').oninput=e=>{st.y=+e.target.value;draw(false)};
+  let timer=null;$('play3').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play3').textContent='▶ Play';return}const lo=+$('yr3').min,hi=+$('yr3').max;st.y=lo;draw(false);$('play3').textContent='■ Stop';
+    timer=setInterval(()=>{if(st.y>=hi){clearInterval(timer);timer=null;$('play3').textContent='▶ Play';return}st.y++;draw(false)},1100)};
+  $('dl3').onclick=()=>csv(cur);seg('v3','v','v');seg('c3','c','c');
+  $('n3').textContent=`Survey names are merged where NASS wrote the same survey differently across years (for example "Off-Farm" and "Off Farm"). ${conflicts} values where two NASS documents give different rates for the same survey, place and year are left out of this view and kept in the table below. The map shows the 50 states; grey means no rate published for that state and year. The national view shows surveys with at least three years of national rates and a rate published in 2019 or later. Height is the share who answered; in the map, height starts at 15% so differences between states stand out.`;
+  const w=$('fig3').clientWidth;
+  deckgl=new deck.DeckGL({container:$('fig3'),views:new deck.OrbitView({orbitAxis:'Z',orthographic:true}),initialViewState:{target:[0,0,0],rotationOrbit:-18,rotationX:38,zoom:Math.log2(w/900)},controller:true,
+    effects:[new deck.LightingEffect({a:new deck.AmbientLight({intensity:1}),d:new deck.DirectionalLight({color:[255,250,235],intensity:1.3,direction:[-1,-2,-3]})})],
+    getTooltip:({object:o})=>{if(!o)return null;if(o.r)return {text:`${o.r.name}\n${o.y}: ${o.r.d[o.y].v.toFixed(1)}% answered`+(o.r.d[o.y].n?` (sample ${(+o.r.d[o.y].n).toLocaleString()})`:'')};
+      if(o.id&&st.v==='map'){const r=cur.find(x=>FIPS[x.ab]===o.id);return {text:r&&r.d[st.y]?`${r.name}, ${st.y}: ${r.d[st.y].v.toFixed(1)}%`:'No rate published'}}return null},layers:[]});
+  $('fig3').append($('leg3'));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>draw(false));draw(true)});
 }
 </script>
 </body></html>
