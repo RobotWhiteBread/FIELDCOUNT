@@ -69,6 +69,7 @@ summary .meta{font-size:13px;color:var(--mute);white-space:nowrap;align-self:cen
   </div>
   <p class="note" id="count"></p>
   <div class="list" id="list"></div>
+  <div class="list" id="older"></div>
 </div></main>
 
 <footer class="band" style="padding-top:0;font-size:14px;color:var(--mute)"><div class="wrap"><div style="max-width:90ch">
@@ -93,7 +94,10 @@ function render(){const q=$('q').value.toLowerCase().trim(),st=$('st').value;
   $('list').innerHTML=rows.length?rows.map(p=>{const fs=byProd[p.product]||[];
     return `<details${q&&fs.length?' open':''}><summary><b>${esc(p.title)}${chip(p.status)}</b><span class="meta">${esc(p.files_held)} of ${esc(p.files_offered)} data files</span></summary>
     <div class="files"><div class="note"><a href="${esc(p.page)}">Product page at ERS</a></div>${fs.map(f=>`<div class="file"><div class="nm">${f.source_url?`<a href="${esc(f.source_url)}">${esc(f.file)}</a>`:esc(f.file)} <span class="note">${esc(f.format)} · ${size(f.bytes)}${f.rows?` · ${esc(f.rows)} rows`:''}</span></div>${f.sheets?`<div class="cols">Sheets: ${esc(f.sheets)}</div>`:''}${f.columns?`<div class="cols">Columns: ${esc(f.columns)}</div>`:''}</div>`).join('')||'<div class="note">No files collected yet.</div>'}</div></details>`}).join('')
-    :`<p class="note">${P.length?'No products match.':'The catalog appears here after the first catalog run.'}</p>`}
+    :`<p class="note">${P.length?'No products match.':'The catalog appears here after the first catalog run.'}</p>`;
+  const old=F.filter(f=>!f.product&&!st&&(!q||(f.file+' '+f.columns+' '+f.sheets).toLowerCase().includes(q)));
+  $('older').innerHTML=old.length?`<details${q?' open':''}><summary><b>Older and retired ERS files</b><span class="meta">${old.length.toLocaleString()} files not on a current ERS product page</span></summary>
+    <div class="files"><div class="note">Downloaded from ERS but no longer listed on any of its current data product pages: earlier editions, retired products, and files ERS has since renamed. Kept here so they can still be found.</div>${old.map(f=>`<div class="file"><div class="nm">${esc(f.file)} <span class="note">${esc(f.format)} · ${size(f.bytes)}${f.rows?` · ${esc(f.rows)} rows`:''}</span></div>${f.sheets?`<div class="cols">Sheets: ${esc(f.sheets)}</div>`:''}${f.columns?`<div class="cols">Columns: ${esc(f.columns)}</div>`:''}</div>`).join('')}</div></details>`:''}
 Promise.all([fetch('ers_products.csv').then(r=>r.ok?r.text():''),fetch('ers_catalog.csv').then(r=>r.ok?r.text():'')]).then(([a,b])=>{
   P=a?parseCSV(a):[];F=b?parseCSV(b):[];for(const f of F)if(f.product)(byProd[f.product]??=[]).push(f);
   const held=P.filter(p=>p.status==='held').length,part=P.filter(p=>p.status==='partly held').length;
