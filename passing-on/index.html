@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIELDCOUNT: Farmland passing on</title>
+<meta name="description" content="How rarely Nebraska farmland is sold, county by county, and how it passes on instead: transfers with no sale price, how owners got their land, inheritance tax records and an estimate of what passes on next.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a plain public ledger; exact, sourced, no spin.
+   IDEA: most farmland is handed on, not sold; show where, what follows, and what is next.
+   PICTURE: Nebraska's 93 counties, green where the map is a record or survey, blue where it is an estimate.
+   COLOUR and TYPE: site tokens; Archivo condensed + Inter.
+   LAYOUT: nav, finding and key figures, map with county card (opens on land sold in a year), how owners got it, how title changes, who sells and what marriage hides from the count, then families, what is next, money, method, all-county table. */
+:root{color-scheme:light dark;--bg:light-dark(#eef0e8,#121510);--panel:light-dark(#ffffff,#1b1f19);--ink:light-dark(#18201a,#e9ede4);--mute:light-dark(#5b665c,#9aa596);--rule:light-dark(#d3d8cc,#2c3329);--acc:light-dark(#2f7a3f,#8fd07a);--neg:light-dark(#9a4a12,#e3a160);--faint:light-dark(#c3cabd,#3a4237);--c3:light-dark(#2c5f94,#8ab4e8);
+--g1:light-dark(#e2eed8,#25331f);--g2:light-dark(#bcdaab,#35542b);--g3:light-dark(#8abf7a,#4c7d3c);--g4:light-dark(#4f944a,#77ae5c);--g5:light-dark(#22622f,#bbe6a2);
+--b1:light-dark(#dfe9f3,#1e2b38);--b2:light-dark(#b3cee6,#2a455e);--b3:light-dark(#7ba8d2,#3c6a92);--b4:light-dark(#4579ae,#679bc8);--b5:light-dark(#1d4b7a,#b2d5f4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:80%}
+a{color:inherit;text-underline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+<style>
+.draft{background:var(--neg);color:var(--bg);padding:8px max(4vw,16px);font-weight:600;font-size:14px}
+.topnav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);font-size:15px}.topnav b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:20px;margin-right:auto}.topnav a{color:inherit;text-decoration:none;padding:10px 0}.topnav a:hover{text-decoration:underline}.topnav a[aria-current]{font-weight:600}
+</style>
+<div class="draft" role="note">Initial findings and estimates, under review. Numbers and wording may change as the checks continue; each links to its public source.</div>
+<nav class="topnav"><b><a href="../">FIELDCOUNT</a></b><a href="../explorer/">County explorer</a><a href="../cube/">Coverage cube</a><a href="../response-rates/">Response rates</a><a href="../forecasts/">Forecasts</a><a href="../game/">Guess the crop</a><a href="../districts/">Districts</a><a href="../foreign-land/">Foreign land</a><a href="../passing-on/" aria-current="page">Passing on</a><a href="../drought/">Drought</a><a href="../studies/">Studies</a><a href="../states/">State reports</a><a href="../ers/">ERS catalog</a><a href="../about.html">About</a></nav>
+
+<style>
+h1{font-size:clamp(34px,4.6vw,54px);line-height:1.03;margin:0 0 14px;font-weight:750;max-width:22ch;text-wrap:balance}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}@media(max-width:940px){.head{grid-template-columns:minmax(0,1fr)}}
+.lede{max-width:70ch;margin:0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.kpi{padding:10px 14px 12px 0}.kpi:nth-child(even){padding-left:14px;border-left:1px solid var(--rule)}.kpi:nth-child(n+3){border-top:1px solid var(--rule)}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:clamp(28px,3vw,38px);line-height:1.1;font-weight:700}.kpi span{display:block;font-size:14px;line-height:1.4;color:var(--mute)}
+.kpi.e b{color:var(--c3)}
+</style>
+<header class="band" id="top"><div class="wrap head">
+  <div><h1>Most Nebraska farmland changes hands without a sale</h1>
+  <p class="lede">In an average year 1.5% of the state’s farmland sells. Twice as much changes title with no sale price on file. That can mean an inheritance, a gift, a marriage, or a move into a trust or company. This page adds up public records in all 93 counties to show how rarely land is sold, how it passes on instead, and what the records leave out. It names no family and no private owner.</p></div>
+  <div class="kpis">
+    <div class="kpi"><b>1.5%</b><span>of farmland sells in an average year. At that pace an acre sells about once in 65 years</span></div>
+    <div class="kpi"><b>66%</b><span>of the farm acres that changed title from 2022 to 2025 had no sale price</span></div>
+    <div class="kpi"><b>54%</b><span>of the land came to its owners through family, in USDA’s 2014 survey</span></div>
+    <div class="kpi"><b>8%</b><span>of the acres owners planned to hand on within five years would go to a buyer outside the family, in the same survey</span></div>
+  </div>
+</div></header>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 12px}
+.ctl label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+.ctl .w{flex:1 1 340px;max-width:560px}
+select,button,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:0 10px;max-width:100%}
+select{width:100%}
+select:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cap{font-size:17px;max-width:84ch;margin:0 0 12px}
+.l3{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}@media(max-width:940px){.l3{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:clamp(8px,1.6vw,20px)}
+#map{display:block;width:100%;height:auto}
+#map #cs path{stroke:var(--panel);stroke-width:1.4;cursor:pointer}
+#map #ol{fill:none;stroke:var(--mute);stroke-width:1.6;pointer-events:none}
+#map #sel{fill:none;stroke:var(--ink);stroke-width:4;stroke-linejoin:round;pointer-events:none}
+#map #hov{fill:none;stroke:var(--ink);stroke-width:2;pointer-events:none}
+#map #ct{pointer-events:none}
+#map #ct text{fill:var(--ink);stroke:var(--panel);stroke-width:.28em;paint-order:stroke;stroke-linejoin:round;font-family:Inter,sans-serif;font-weight:600}
+#map #ct circle{fill:var(--ink);stroke:var(--panel);stroke-width:2}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:12px;align-items:center}
+.leg i{display:inline-block;width:18px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px;border:1px solid var(--faint)}
+.leg b{font-weight:600}
+#cap{margin:12px 0 4px;max-width:80ch}#mnote{margin:0}
+.tag{display:inline-block;border-radius:4px;padding:1px 8px;font-size:13px;font-weight:600;color:var(--panel);background:var(--acc)}.tag.e{background:var(--c3)}
+#tip{position:absolute;z-index:3;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:6px 10px;border-radius:6px;max-width:240px;display:none}
+#tip b{display:block}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px;font-size:14px}
+.card h3{font-size:24px;line-height:1.1;margin:0}
+.card p{margin:2px 0 8px;color:var(--mute)}
+.card table{width:100%;border-collapse:collapse;font-size:14px}
+.card th,.card td{padding:6px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top;font-weight:400}
+.card th:first-child,.card td:first-child{text-align:left;padding-right:8px}.card thead th{color:var(--mute);white-space:nowrap}
+.card td+td{padding-left:10px;white-space:nowrap}.card td:nth-child(2){font-weight:600}
+.card td small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.note{font-size:14px;color:var(--mute);max-width:90ch}
+</style>
+<section class="band" id="counties-map" style="padding-top:0"><div class="wrap">
+  <div class="ctl">
+    <label class="w">Show on the map<select id="m"></select></label>
+    <label style="flex:0 1 220px">County<select id="c"></select></label>
+  </div>
+  <div class="l3">
+    <div class="mapbox" id="box">
+      <svg id="map" viewBox="-6 -6 1012 512" role="img" aria-label="Map of Nebraska's 93 counties. The same numbers are in the table at the end of the page."></svg>
+      <div class="leg" id="leg"></div>
+      <p id="cap" aria-live="polite"></p>
+      <p class="note" id="mnote"></p>
+      <div id="tip"></div>
+    </div>
+    <div class="card" id="det" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<style>
+h2{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 12px;font-weight:720;text-wrap:balance;max-width:30ch}
+.alt{background:var(--panel);border-block:1px solid var(--rule)}
+.prose{max-width:68ch}.prose p{margin:0 0 14px}.prose p:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.fam{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px clamp(18px,3vw,40px);margin:18px 0 0;padding:0;list-style:none}@media(max-width:900px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.fam{grid-template-columns:minmax(0,1fr)}}
+.fam li{border-top:2px solid var(--acc);padding-top:10px}
+.fam h3{font-size:20px;line-height:1.15;margin:0 0 6px;font-weight:700}.fam p{margin:0}
+</style>
+<style>
+.own{display:grid;gap:12px;margin:0 0 10px}.own .n{font-weight:600;margin:0 0 4px}
+.k1{background:var(--g5);color:light-dark(#fff,#121510)}.k2{background:var(--g3);color:light-dark(#18201a,#fff)}.k3{background:var(--g1);color:var(--ink)}.k4{background:var(--faint);color:var(--ink)}
+</style>
+<section class="band alt" id="got"><div class="wrap two">
+  <div class="prose">
+    <h2>Most of it came through family</h2>
+    <p>USDA asked landowners in 2014 how they got their land. In Nebraska they had inherited or been given <a href="https://quickstats.nass.usda.gov/results/C1F195F4-3C43-32D5-9522-8BF70FFBBED9">36% of the farmland</a> and had bought another 18% from relatives. The other 46% came from outside the family, by direct sale or at auction.</p>
+    <p>Few planned to sell to an outsider. Owners expected <a href="https://quickstats.nass.usda.gov/results/37D2E853-D604-3E5A-9550-2B2C6F30B45B?location_desc=NEBRASKA">4.5 million acres</a> to change hands within five years, wills not counted. They planned to put or keep 68% of it in trusts, give away 14%, sell 10% to relatives and sell 8% to anyone else. The survey’s margin is wide: that 8% could be anywhere from about 4% to 12%.</p>
+    <p>Much of the inherited land is farmed by someone other than its owner. Of 16.2 million acres that had been inherited or given, <a href="https://quickstats.nass.usda.gov/results/5CB888C4-4092-39D0-9D91-61EFB142BD6D?location_desc=NEBRASKA">10.7 million were rented out</a>. Rented-out land was more than twice as likely to have been inherited as land its owners farmed themselves, 55% against 22%.</p>
+    <p>Across the country the family share has grown, from about 43% <a href="https://ers.usda.gov/sites/default/files/_laserfiche/publications/41882/30067_landownership.pdf">in 1988</a> to about 62% <a href="https://www.nass.usda.gov/sites/default/files/publications/Highlights/2026/TOTAL24.pdf">in 2024</a>. The questions changed in between, and only the newest survey lists trusts.</p>
+  </div>
+  <figure>
+    <p class="ft">How owners got their farmland</p>
+    <p class="fs">Share of farm acres</p>
+    <div class="own" id="own"></div>
+    <div class="key" id="okey"></div>
+    <figcaption>USDA landowner surveys. In 2024, land received through a trust counts as inherited or given. USDA gave no Nebraska figures that year.</figcaption>
+  </figure>
+</div></section>
+
+
+<style>
+figure{margin:0}figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+.ft{font-weight:600;margin:0 0 2px}.fs{color:var(--mute);font-size:14px;margin:0 0 10px}
+svg.ch{display:block;width:100%;overflow:visible}svg.ch text{font:13px Inter,sans-serif;fill:var(--mute)}svg.ch .k{fill:var(--ink);font-weight:600;font-size:14px}
+</style>
+<section class="band" id="title"><div class="wrap two">
+  <div class="prose">
+    <h2>How land and homes change title</h2>
+    <p>The unpriced farmland comes to 5.48 million acres in the <a href="https://giscat.ne.gov/enterprise/rest/services/StatewideParcelsExternal/MapServer/0">state’s parcel records</a>, an area about the size of New Jersey. It is worth roughly $23 billion, worked up from assessed values. Homes move this way less often: 49,790 changed title without a price and 108,383 with one.</p>
+    <p>A missing price does not always mean an inheritance. It also covers gifts, corrections, adding a spouse’s name, and land moved into an owner’s own trust or company. Sometimes the county may not have entered the price. The file doesn’t say which. The share stays between 61% and 69% however the records are cut (<a href="#method">see the checks</a>).</p>
+    <p>Lancaster County’s records leave these transfers out, so it was measured another way. Of its farm parcels sold from 2013 to 2018, 200 had changed title again by early 2026. In 73% of those changes there was no sale. For Lincoln’s homes the share was 32%. Homes there match the rest of the state, and farmland is a little higher. The county’s deeds agree: 31% of those recorded in 2025 paid no deed tax.</p>
+  </div>
+  <figure>
+    <p class="ft">Share of property with no sale price, by the year it last changed title</p>
+    <p class="fs">Shaded: the four years this page studies</p>
+    <svg class="ch" id="yr" height="300" role="img" aria-label="Line chart, 2010 to 2025. Farmland with no price rises from 51% of acres in 2010 to about 66% in 2022 to 2025. Homes rise from 25% to 32%."></svg>
+    <figcaption>Nebraska’s statewide parcel file, read December 21, 2026, all counties but Lancaster. Older years are less certain, because each parcel keeps only its latest transfer.</figcaption>
+  </figure>
+</div></section>
+
+<style>
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink)}
+.big div{padding:12px 16px 4px 0;border-right:1px solid var(--rule)}.big div+div{padding-left:16px}.big div:last-child{border-right:0}
+.big span{display:block;line-height:1.4}.big b{display:block;font-family:Archivo,sans-serif;font-stretch:80%;font-size:34px;line-height:1.1}.big span{font-size:14px;color:var(--mute)}
+@media(max-width:520px){.big{grid-template-columns:minmax(0,1fr)}.big div,.big div+div{padding:10px 0;border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+<section class="band" id="land" style="padding-top:0"><div class="wrap two">
+  <div class="prose">
+    <h2>It is ordinary farmland, and the water goes with it</h2>
+    <p>This is not the poorest land in the state. Compared with land that sold in the same county, it is assessed at the same value per acre, to within 1%.</p>
+    <p>The state’s <a href="https://giscat.ne.gov/enterprise/rest/services/Groundwater_Wells_DNR/MapServer/0">active irrigation wells</a> split two to one as well, just as the acres do. Acre for acre, the unpriced land has about 8% fewer wells than sold land in the same county.</p>
+  </div>
+  <div class="big">
+    <div><b>11,600</b><span>irrigation wells on land that changed title with no price, 2022 to 2025</span></div>
+    <div><b>6,100</b><span>irrigation wells on land that changed title with a price</span></div>
+    <div><b>12%</b><span>of all the state’s irrigation wells are on the unpriced land</span></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="hand"><div class="wrap two">
+  <div class="prose">
+    <h2>Even a sale often follows a death</h2>
+    <p>Estates were the sellers in <a href="https://cap.unl.edu/sites/unl.edu.ianr.agecon.center-for-ag-profitability/files/media/file/2026-ne-farm-real-estate-report_ada26.pdf">43% of the 621 land sales</a> reported to the University of Nebraska for 2025. Active farmers were 23% and farmers quitting were 9%. In the northeast and southeast, estates made nearly half the sales.</p>
+    <p>So the land that does reach the market often gets there because an owner has died and the heirs chose to sell.</p>
+  </div>
+  <div class="prose">
+    <h2>Marriage is the hardest route to see</h2>
+    <p>A husband or wife <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2004">owes no inheritance tax</a>, so the tax reports leave them out. Since 2014 a surviving joint owner hasn’t had to <a href="https://revenue.nebraska.gov/sites/revenue.nebraska.gov/files/doc/pad/legal/2014_LegislativeSummary.pdf">file the state’s transfer form</a>. USDA’s landowner surveys have no line for marriage.</p>
+    <p>There is a record, though. When property passes to a surviving co-owner, <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=76-2,126">a death certificate must be filed</a> with the county register of deeds. We found no count of them.</p>
+    <p>Lancaster County’s <a href="https://www.lancaster.ne.gov/1483/Register-of-Deeds">deed index</a> shows what a count could look like, for all kinds of property. In 2025, 830 titles moved when papers were filed after an owner’s death, with no deed. Another 942 deeds moved title between people and paid no deed tax. <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=76-902">State law</a> allows that mainly for husband and wife, former spouses, and parent and child.</p>
+    <p>Iowa’s survey gives a sense of the scale for farmland. There, <a href="https://farmland.card.iastate.edu/files/inline-files/farmland-ownership-tenure-2022_0.pdf">widowed owners hold 17% of it</a>, and joint ownership, mostly by couples, covers 29%.</p>
+  </div>
+</div></section>
+
+<section class="band" id="families"><div class="wrap">
+  <h2>What this means for families</h2>
+  <ul class="fam">
+    <li><h3>For a family with no land, little comes up for sale</h3><p>In 12 counties less than 1% of the farmland sells in an average year. In no county is it more than 3.5%.</p></li>
+    <li><h3>Most of those no-price transfers are family-sized</h3><p>Half cover 156 acres or less, about a quarter section. Nine in ten are smaller than a square mile.</p></li>
+    <li><h3>About 15,000 heirs a year owe the county inheritance tax</h3><p>They receive about $507,000 each on average, tax-free part included. A few large estates pull that up, so most receive less.</p></li>
+    <li><h3>Taxed heirs are more common in rural counties</h3><p>For every 100 deaths there are 59 in Douglas, Sarpy and Lancaster counties, and 102 in the other 90.</p></li>
+    <li><h3>The bill depends on how the law sees the family</h3><p>On the same quarter section worth $680,000, a daughter would owe $5,800 and an unmarried partner $98,250.</p></li>
+    <li><h3>Not every farm has someone planning for it</h3><p>In 2022, 36% of Nebraska’s farms <a href="https://quickstats.nass.usda.gov/results/AE34D312-A468-39A3-B711-162E01AAFAA7">reported no one</a> making estate or succession decisions. Those farms work 28% of the land.</p></li>
+  </ul>
+</div></section>
+
+<style>
+.age{display:grid;gap:14px;margin:0 0 6px}
+.age .n{font-weight:600;margin:0 0 4px}
+.bar{display:flex;height:46px;gap:2px}
+.bar span{display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;min-width:0}
+.s1{background:var(--b1);color:var(--ink)}.s2{background:var(--b2);color:light-dark(#18201a,#e9ede4)}.s3{background:var(--b4);color:light-dark(#fff,#121510)}.s4{background:var(--b5);color:light-dark(#fff,#121510)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;border-radius:2px;margin-right:6px;vertical-align:-2px}
+.rg{display:grid;gap:16px}
+.rr p{margin:0 0 6px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}.rr b{font-family:Archivo,sans-serif;font-stretch:80%;font-size:24px;line-height:1.1}.rr span{color:var(--mute);font-size:14px}
+.tk{position:relative;height:18px;background:var(--bg);border-radius:9px}
+.tk i{position:absolute;top:0;bottom:0;border-radius:9px;background:var(--b2)}
+.tk u{position:absolute;top:-3px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--b5)}
+.ax{position:relative;height:20px;font-size:13px;color:var(--mute);margin-top:4px}.ax span{position:absolute;transform:translateX(-50%)}.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+</style>
+<section class="band alt" id="next"><div class="wrap">
+  <h2>Who is next</h2>
+  <p class="cap">Farmland will likely pass on about twice as fast as homes, because its owners are older. Here, a home or farm passes on when its owner, and any husband or wife, have died.</p>
+  <div class="two" style="margin-top:20px">
+    <figure>
+      <p class="ft">Who owns it now, by the owner’s age</p>
+      <p class="fs">Share of owner-occupied homes, and of farm acres</p>
+      <div class="age" id="age"></div>
+      <div class="key" id="akey"></div>
+      <figcaption>Homes: Census Bureau, 2020 to 2024. Farmland: our estimate from the 2022 Census of Agriculture and USDA’s 2024 landlord survey.</figcaption>
+    </figure>
+    <figure>
+      <p class="ft">What will likely pass on</p>
+      <p class="fs">Share of all homes, and of all farm acres. Dark mark: the estimate. Pale bar: its range</p>
+      <div class="rg" id="rg"></div>
+      <div class="ax"><span style="left:0">0%</span><span style="left:33.333%">20%</span><span style="left:66.667%">40%</span><span style="left:100%">60%</span></div>
+    </figure>
+  </div>
+  <div class="two" style="margin-top:28px">
+    <div class="prose">
+      <p>At today’s values that is about $51 billion in homes and farmland in ten years, and $122 billion in twenty.</p>
+      <p>By this estimate, people 65 or older own about 63% of Nebraska’s farmland. Iowa State University asks Iowa’s owners directly, and found <a href="https://farmland.card.iastate.edu/files/inline-files/farmland-ownership-tenure-2022_0.pdf">66% there in 2022</a>.</p>
+    </div>
+    <div class="prose">
+      <p>More homes than that will change hands, since many older owners sell or move first. Around 2012, 235,000 Nebraska homes had an owner 55 or older. Ten years later, 30% had left older owners’ hands, and deaths would explain about two-thirds of that. At that pace, about 84,000 homes will do the same in the next ten years.</p>
+      <p><strong>What this can’t tell you:</strong> which homes or farms, who will get them, or whether the family will keep them.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.reg{display:grid;gap:9px;font-size:15px}
+.reg .h,.reg .r{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 74px 74px;gap:12px;align-items:center}
+.reg .h{color:var(--mute);font-size:13px;line-height:1.25;align-items:end;border-bottom:1px solid var(--rule);padding-bottom:6px}
+.reg .v{text-align:right;font-variant-numeric:tabular-nums}
+.reg .b{display:flex;align-items:center;gap:8px}.reg .b i{height:20px;background:var(--acc);border-radius:0 3px 3px 0;flex:none}.reg .m .b i{background:var(--faint)}.reg .b b{font-weight:600;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.reg .h,.reg .r{grid-template-columns:minmax(0,96px) minmax(0,1fr) 50px 50px;gap:8px;font-size:14px}}
+</style>
+<section class="band" id="money"><div class="wrap two">
+  <div class="prose">
+    <h2>Where the inherited money is</h2>
+    <p>Heirs who owed the tax received about $7.6 billion a year in property that Nebraska counties tax, $6.2 billion of it above the tax-free amounts. The totals are worked back from the tax in the state’s <a href="https://revenue.nebraska.gov/sites/default/files/doc/pad/inheritance_tax/2025/2025%20Inheritance_Tax_Report.pdf">2025</a> and <a href="https://revenue.nebraska.gov/sites/default/files/doc/pad/inheritance_tax/2026/2026_Inheritance_Tax_Report.pdf">2026</a> reports.</p>
+    <p>The 90 counties outside Douglas, Sarpy and Lancaster hold 43% of the people and 68% of that taxed inheritance. Land is taxed <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2014">in the county where it lies</a>, so some of the rural money passed between people who lived elsewhere.</p>
+    <h3 style="font-size:22px;margin:22px 0 6px">Whether it leaves Nebraska</h3>
+    <p>About $1.8 billion a year, 29% of the taxed money, goes to heirs who live in other states. A common worry is that rural wealth drains away fastest. These reports show a small gap the other way: about 28% leaves the 90 counties and 32% leaves Douglas, Sarpy and Lancaster. The gap holds in both years.</p>
+    <p>The Panhandle has the most heirs elsewhere: 44% of its taxed heirs live in other states.</p>
+    <p><strong>What this doesn’t show:</strong> money that leaves a farm county but stays in Nebraska. An heir in Omaha who inherits land in Cuming County counts as a Nebraskan.</p>
+  </div>
+  <figure>
+    <p class="ft">Taxed inheritance per resident, a year</p>
+    <p class="fs">Above the tax-free amounts, average of the years ending June 2025 and June 2026</p>
+    <div class="reg" id="reg"></div>
+    <figcaption>Nebraska Department of Revenue inheritance tax reports, worked back to dollars, with Census Bureau 2025 population and deaths. Regions are USDA farm districts. Gray: Douglas, Sarpy and Lancaster counties, shown apart.</figcaption>
+  </figure>
+</div></section>
+
+<style>
+.tb{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:10px;margin:16px 0}
+.tb table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+.tb th,.tb td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tb thead th{color:var(--mute);font-weight:500;font-size:14px;line-height:1.3;vertical-align:bottom}.tb tbody tr:last-child td{border-bottom:0}
+.tb td.n,.tb th.n{text-align:right}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--rule)}.stack tbody tr:last-child{border:0}.tb.stack td,.tb.stack td.n{display:flow-root;border:0;padding:3px 0;padding-inline-start:9.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:9em;margin-inline-start:-9.5em;color:var(--mute)}.tb.stack td:first-child{padding-inline-start:0;font-weight:600}.stack td:first-child::before{display:none}.tb.stack.nl td{padding-inline-start:0}.stack.nl td::before{display:none}}
+</style>
+<section class="band alt" id="tax"><div class="wrap">
+  <h2>Who pays the inheritance tax</h2>
+  <p class="cap">Heirs outside the immediate family got 5% of the money in the latest year and paid 39% of the tax. A husband or wife <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2004">owes nothing</a>, and neither does anyone under 22.</p>
+  <div class="tb stack"><table><thead><tr><th>Who inherits</th><th class="n">Tax-free amount</th><th class="n">Rate above it</th><th class="n">Share of money</th><th class="n">Share of tax</th><th class="n">Average tax</th><th class="n">On a $680,000 quarter section</th></tr></thead><tbody>
+    <tr><td>Children, parents, grandparents, brothers, sisters, grandchildren</td><td class="n">$100,000</td><td class="n"><a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2004">1%</a></td><td class="n">95%</td><td class="n">61%</td><td class="n">$4,700</td><td class="n">$5,800</td></tr>
+    <tr><td>Aunts, uncles, nieces, nephews, cousins</td><td class="n">$40,000</td><td class="n"><a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2005">11%</a></td><td class="n">4%</td><td class="n">27%</td><td class="n">$20,700</td><td class="n">$70,400</td></tr>
+    <tr><td>Everyone else, such as an unmarried partner or a friend</td><td class="n">$25,000</td><td class="n"><a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2006">15%</a></td><td class="n">1%</td><td class="n">12%</td><td class="n">$26,100</td><td class="n">$98,250</td></tr>
+  </tbody></table></div>
+  <p class="note">Shares are for the year ending June 2026. The $680,000 is about what 160 acres of the unpriced farmland in this study averages, worked up from assessed values. Irrigated cropland sells for much more, and pasture for less.</p>
+</div></section>
+
+<style>
+.help{border:1px solid var(--rule);background:var(--panel);border-radius:10px;padding:16px 18px}.help h3{font-size:20px;margin:0 0 6px}.help p{margin:0 0 10px}.help p:last-child{margin:0}.help b{font-variant-numeric:tabular-nums}
+</style>
+<section class="band" id="small"><div class="wrap two">
+  <div class="prose">
+    <h2>In small counties, a few estates move everything</h2>
+    <p>Between the two latest reports the tax at least doubled, or rose from zero, in 18 counties and fell by half or more in 11. Of those 29 counties, 27 have fewer than 10,000 people. The <a href="https://files.platteinstitute.org/uploads/2026/09/FINAL-2026-Inheritance-Tax-Report.pdf">Platte Institute</a>, which wants the tax repealed, counted swings of 50% or more in 73 counties over the past two years.</p>
+    <p><a href="https://www.nebar.com/?pg=RPI">Twelve counties have no lawyer</a> and 22 more have three or fewer, so many families have to look elsewhere for help with a will or an estate. A <a href="https://nebraskajudicial.gov/sites/default/files/u602/2020_MAP_of_total_active_attorneys_by_resident_county.pdf">2020 state list</a> names 11 with none: Arthur, Blaine, Boyd, Grant, Hayes, Keya Paha, Logan, Loup, McPherson, Thomas and Wheeler. Those 11 hold 4.7 million acres of farmland and about 7,700 people.</p>
+  </div>
+  <div class="help">
+    <h3>Free legal help by phone, Legal Aid of Nebraska</h3>
+    <p><b>800-527-7249</b><br><a href="https://search.ne211.org/search/e122e7c2-edb7-57e4-a9bb-c94931a2b966">Elder AccessLine</a>, for anyone 60 or older at any income</p>
+    <p><b>877-250-2016</b><br><a href="https://ne.freelegalanswers.org/OtherHelp">AccessLine</a>, for people with low incomes. In the Douglas County area, call <b>402-348-1060</b></p>
+    <p><b>800-729-9908</b><br><a href="https://ne.freelegalanswers.org/OtherHelp">Native American AccessLine</a></p>
+  </div>
+</div></section>
+
+<section class="band" id="reservations" style="padding-top:0"><div class="wrap two">
+  <div class="prose">
+    <h2>Land that inheritance rules split apart</h2>
+    <p>On the Omaha, Winnebago and Santee reservations, inheritance itself broke land into smaller and smaller shares. When the owner of an allotted plot died, title was split among the heirs, and <a href="https://www.doi.gov/node/30909">split again each generation</a>. On one Santee tract, changing how the land is managed would take <a href="https://flatwaterfreepress.org/languishing-land-santee-sioux-members-say-federal-mismanagement-is-costing-them-thousands-each-year/">251 people agreeing</a>. In 2019 the Interior Department sent purchase offers to <a href="https://www.doi.gov/node/30795">nearly 1,600 people</a> who each owned a share of land there.</p>
+    <p>Much of the rest left tribal hands. The Winnebago Tribe <a href="https://www.congress.gov/118/meeting/house/116695/witnesses/HHRG-118-II24-Wstate-KitcheyanV-20240130.pdf">held a third of its reservation by 1913</a>. By the 1930s most of the Omaha Reservation <a href="https://history.nebraska.gov/the-dawes-act-why-most-reservation-land-is-not-owned-by-native-americans/">belonged to people outside the tribe</a>.</p>
+  </div>
+  <div class="prose" style="padding-top:4px">
+    <p><strong>What this study can’t show:</strong> what these families inherit now. The federal government <a href="https://nebraskapublicmedia.org/en/news/news-articles/languishing-land-santee-sioux-members-say-federal-mismanagement-is-costing-them-thousands-each-year/">holds title to trust land</a> for the heirs, so it sits mostly outside the county records used here. In Thurston County, where most of the Omaha and Winnebago reservations lie, 23% of the land is listed as exempt from property tax. The file doesn’t say how much of that is held in trust.</p>
+  </div>
+</div></section>
+
+<style>
+.ask{margin:0;padding:0;list-style:none;display:grid;gap:14px}.ask li{border-top:1px solid var(--rule);padding-top:10px}.ask b{display:block}
+</style>
+<section class="band alt" id="record"><div class="wrap two">
+  <div>
+    <h2>Slips in the official files</h2>
+    <p class="prose" style="margin:0">These slips are small next to the totals and don’t change the findings, but they stand in the official files.</p>
+    <div class="tb stack nl"><table><thead><tr><th>Record</th><th>What it shows</th></tr></thead><tbody>
+      <tr><td>Inheritance report, 2025</td><td>Lancaster County lists 38 out-of-state children, parents and siblings, which would mean $4.2 million each. A year later it lists 372, or $507,000 each, so the 38 looks too low</td></tr>
+      <tr><td>Inheritance reports, 2025 and 2026</td><td>17 lines list tax for a group of heirs with none counted, $666,000 in all. Some may be late payments. Others look like an amount entered twice or in the wrong column</td></tr>
+      <tr><td>State parcel file</td><td>The acres column makes Holt and Hall counties 1.9 and 1.7 times their real size</td></tr>
+      <tr><td>State parcel file</td><td>The column for whether a sale is usable is blank for all 1.15 million parcels. Owner type is blank or “unknown” for 83%</td></tr>
+      <tr><td>State parcel file</td><td>Lancaster County’s transfers without a price are missing, and eight other counties seem to leave most of theirs out</td></tr>
+    </tbody></table></div>
+  </div>
+  <div>
+    <h2>What to ask for</h2>
+    <ul class="ask">
+      <li><b>A yearly count of how property changes title</b>Recorded deeds come with a <a href="https://cherrycountyne.gov/wp-content/uploads/sites/51/2025/11/Form-521-2025.pdf">state form</a> that says whether it was a sale, gift, trust, estate or transfer on death. It also says how the two sides are related, spouses included. Counties <a href="https://revenue.nebraska.gov/sites/default/files/doc/pad/calendar/PAD_CntyReports_Calendar_ElectronicDelivery.pdf">send these to the state every month</a>, and state law lets <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=76-214">anyone see them</a>. Counting the death certificates filed on property would show how much passes to a surviving husband or wife. The Department of Revenue could publish totals by county and year, with farm acres and no names.</li>
+      <li><b>One more line on the inheritance report</b>Count the heirs who live in the same county as the land. That would show how much leaves farm communities for Omaha and Lincoln.</li>
+      <li><b>A survey of who owns the land</b>Iowa has run one <a href="https://www.dtnpf.com/agriculture/web/ag/crops/article/2023/06/08/iowa-survey-shows-farmland-owned">every five years under a 1989 state law</a>. The searches for this study found none for Nebraska. USDA’s own landowner survey gave Nebraska figures <a href="https://quickstats.nass.usda.gov/results/C1F195F4-3C43-32D5-9522-8BF70FFBBED9">in 2014</a>, but <a href="https://www.nass.usda.gov/surveys/guide-to-nass-surveys/total">only regional ones</a> in 2024.</li>
+      <li><b>Keep the count if the tax ends</b>The yearly report exists <a href="https://nebraskalegislature.gov/laws/statutes.php?statute=77-2015">because of the tax</a>. If lawmakers repeal it, this record of what Nebraskans inherit could end too.</li>
+      <li><b>Fix the slips</b>Start with the counties that leave out transfers without a price.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="others"><div class="wrap">
+  <h2>What others have done</h2>
+  <p class="prose" style="margin:0">The searches for this study found no earlier statewide count of the farmland that changes title without a price in Nebraska. They could have missed one. These come closest:</p>
+  <div class="tb stack"><table><thead><tr><th>Work</th><th>What it covers</th><th>What it leaves open</th></tr></thead><tbody>
+    <tr><td><a href="https://www.nass.usda.gov/sites/default/files/publications/Highlights/2026/TOTAL24.pdf">USDA landowner survey</a>, 2024</td><td>How owners nationwide got their land and plan to pass it on. They inherited 29% of it</td><td>No Nebraska figures this time, and plans rather than records</td></tr>
+    <tr><td><a href="https://farmland.card.iastate.edu/files/inline-files/farmland-ownership-tenure-2022_0.pdf">Iowa State ownership survey</a>, since the 1940s</td><td>Who owns Iowa farmland, their ages and their plans</td><td>Iowa only, from a sample of owners</td></tr>
+    <tr><td><a href="https://flatwaterfreepress.org/whos-buying-nebraska-corporations-investors-grabbing-giant-chunks-of-nebraska-farmland/">Who’s Buying Nebraska?</a>, Flatwater Free Press, 2023</td><td>About 12,700 open-market farmland sales, 2018 to 2022</td><td>Transfers between relatives, <a href="https://flatwaterfreepress.org/whos-buying-nebraska-top-farmland-buyers-by-money-and-land">left out</a> because they aren’t open-market sales</td></tr>
+    <tr><td><a href="https://files.platteinstitute.org/uploads/2026/09/FINAL-2026-Inheritance-Tax-Report.pdf">Platte Institute</a>, 2026</td><td>How much the tax swings from year to year, and the case for repeal</td><td>The dollars inherited, and farmland</td></tr>
+  </tbody></table></div>
+</div></section>
+
+<style>
+.ml{margin:0;padding:0;list-style:none;columns:2;column-gap:clamp(20px,4vw,56px)}@media(max-width:860px){.ml{columns:1}}
+.ml li{break-inside:avoid;margin:0 0 14px}
+.tests{display:grid;gap:8px;margin:14px 0 26px;max-width:860px}.tests div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:center}
+.tests .b{display:flex;align-items:center;gap:8px}.tests i{height:16px;background:var(--acc);border-radius:0 3px 3px 0;flex:none}.tests b{font-weight:600}
+</style>
+<section class="band" id="method" style="padding-top:0"><div class="wrap">
+  <h2>Method, checks and limits</h2>
+  <p class="prose" style="margin:0">The two-in-three finding was tested several ways. Share of changed farmland with no price, 2022 to 2025:</p>
+  <div class="tests" id="tests"></div>
+  <ul class="ml">
+    <li><strong>Farmland sold in a year</strong> is the acres with a sale price from 2022 to 2025, divided by four, as a share of all farmland in the county. Lancaster County’s acres come from the county’s own parcel outlines.</li>
+    <li><strong>Lancaster County, measured another way.</strong> Parcels in the county’s <a href="https://www.arcgis.com/home/item.html?id=684688ca635e44198ea9075bc4c7f1ac">2013 to 2018 sale files</a> were looked up in the state’s 2026 file. A later sale meant the land had sold again. No sale at all meant title had changed without one. The margin of error is about 6 points for farmland and 1 for homes.</li>
+    <li><strong>Lancaster County’s deeds.</strong> The county’s public index was searched by type of document for 2025, and only the totals were kept. It lists 9,975 deeds that moved title, and 3,123 of them paid no state deed tax. A computer sorted the names on those into people, trusts, companies and public bodies. The split is approximate, and a deed can cover more than one property.</li>
+    <li><strong>Sales match where they could be checked.</strong> All 67 Lancaster County sales from December 22 to 31, 2025, are in the state file with the same date and price.</li>
+    <li><strong>Only the latest transfer is kept.</strong> When a parcel changes title again, the earlier record is replaced. That makes the totals low, most of all in older years.</li>
+    <li><strong>How the eight counties were picked.</strong> In each, about 15% or less of home transfers lack a price, against 32% in the other 84.</li>
+    <li><strong>Acres</strong> come from the parcel shapes, not the state’s acres column. County totals land within about 4% of official areas.</li>
+    <li><strong>Inheritance dollars</strong> are the tax divided by the rate for each group of heirs. The $7.6 billion adds back the tax-free amount for each heir. The 93 county lines add up to the state’s printed totals.</li>
+    <li><strong>Who is left out.</strong> Heirs under the tax-free amount, spouses, people under 22 and charities don’t appear in the tax reports. An heir with property in two counties may be counted in both.</li>
+    <li><strong>Years covered.</strong> The inheritance reports run from July 2024 to June 2026. Earlier ones were counted differently.</li>
+    <li><strong>Homes likely to pass on.</strong> Census counts of homeowners by age for 2020 to 2024, and <a href="https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-12.pdf">Nebraska’s 2022 death rates</a>, lowered by as much as <a href="https://www.cdc.gov/nchs/data/nvsr/nvsr75/nvsr75-05.pdf">national rates fell by 2024</a>. The odds that an owner and any spouse both die were worked out for 30,760 Nebraska households in the <a href="https://www2.census.gov/programs-surveys/acs/data/pums/2024/5-Year/">Census sample</a>. The range is death rates a fifth lower and a fifth higher.</li>
+    <li><strong>Farmland likely to pass on.</strong> Farmers’ own land follows <a href="https://quickstats.nass.usda.gov/results/33BD3860-71FA-3390-BA8E-6990F34018CB">their ages in 2022</a>, weighted by <a href="https://quickstats.nass.usda.gov/results/D7654A25-8B36-35B2-B471-AC68F91A9B88">acres owned at each age in 2012</a>, the last year with that detail. Rented land uses the ages of <a href="https://quickstats.nass.usda.gov/results/83CD5B72-A9D6-36FF-A5A5-8DCB2232529B">landlords across the Plains in 2024</a>. Land in a trust or family company counts by the age of its main person. The range also covers Nebraska’s younger landlords of 2014. Lancaster County’s acres come from the Census of Agriculture. County figures are rougher for land than for homes.</li>
+    <li><strong>A check on the farmland estimate.</strong> It comes to 71% of the pace at which land changed title without a price from 2022 to 2025. The rest would be gifts, trusts and corrections made while owners are living.</li>
+    <li><strong>Today’s value.</strong> Owners’ own estimates for homes, and assessed value divided by 0.75 for farmland.</li>
+    <li><strong>Wells and land values.</strong> Registered irrigation wells were matched to parcel outlines by location. Both comparisons use the 84 counties with usable records and hold the mix of counties fixed.</li>
+    <li><strong>No names.</strong> The state file has no owner names, and none were looked up. Groups too small to describe without pointing at one family are left out.</li>
+  </ul>
+</div></section>
+
+<style>
+.all{max-height:none}
+#tb table{font-size:14px}#tb th,#tb td{padding:8px 12px;white-space:nowrap}#tb thead th{white-space:normal;min-width:104px}
+#tb th button{all:unset;cursor:pointer;display:block;width:100%;line-height:1.3;padding:4px 0}#tb th button:hover{color:var(--ink);text-decoration:underline}#tb th button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#tb th[aria-sort] button{color:var(--ink);font-weight:600}
+#tb th:first-child,#tb td:first-child{position:sticky;left:0;background:var(--panel);z-index:1;min-width:112px}
+#tb td.x{color:var(--mute)}
+@media(max-width:600px){#tb th:nth-child(2),#tb td:nth-child(2){display:none}#tb th,#tb td{padding:8px 10px}#tb thead th{min-width:92px}}
+#tb tfoot td{font-weight:600;border-top:2px solid var(--ink);border-bottom:0}
+</style>
+<section class="band alt" id="all"><div class="wrap">
+  <h2>All 93 counties</h2>
+  <div class="ctl"><label style="flex:0 1 260px">Find a county<input id="q" type="search" autocomplete="off" placeholder="Such as Custer"></label><button id="cp" type="button">Copy as a spreadsheet</button><span id="cpm" role="status" class="note"></span></div>
+  <div class="tb" id="tb"><table><thead></thead><tbody></tbody><tfoot></tfoot></table></div>
+  <p class="note">Estimates are rounded, and the smallest counties have wide margins of error. “Not comparable” marks the nine counties whose records leave out most or all transfers without a price. “Too few” marks counties with fewer than ten taxed heirs in a year.</p>
+</div></section>
+
+<footer class="band" style="font-size:14px;color:var(--mute)"><div class="wrap" style="max-width:100ch">
+  <p>Sources: Nebraska’s statewide parcel file and well registry; Nebraska Department of Revenue inheritance tax reports; USDA NASS Census of Agriculture and landowner surveys; Census Bureau American Community Survey, population estimates and county shapes; National Center for Health Statistics death rates. Each is linked where it is used. Parcel and well records were read December 21 and 22, 2026.</p>
+  <p>For homes, apartments and business property in Lincoln, see <a href="https://starcitylincoln.org/passing-on.html">What passes on in Lancaster County</a>.</p>
+  <p>This is general information, not legal or tax advice. This page uses USDA NASS data but is not endorsed or certified by NASS or USDA.</p>
+</div></footer>
+
+<script>
+{
+const D={"cols":["f","n","r","sh","bad","z","p","h10","h20","d10","d20","own","s75","moe","f10","f20","a10","a20","ac","inh","out","plan","p65","rent","so"],"rows":[["001","Adams","South central",66.95,0,48267,23831,9.93,26.1,910,2380,9120,11.71,1.61,24.77,53.56,83200,179800,335719,4824,21.63,49.67,31.29,67.21,1.77],["003","Antelope","Northeast",66.21,0,59502,30371,15.23,34.74,320,720,2083,19.59,3.0,21.15,48.72,112800,259900,533353,20658,45.43,55.35,34.86,49.55,1.42],["005","Arthur","North (Sandhills)",72.92,0,27244,10118,18.69,41.08,30,60,149,29.53,8.62,18.59,41.86,85100,191700,457972,null,null,63.51,25.0,31.79,0.55],["007","Banner","Panhandle",57.29,0,55247,41190,9.22,29.66,20,60,207,5.31,3.99,20.04,48.22,94200,226800,470263,null,null,58.14,42.33,32.25,2.19],["009","Blaine","North (Sandhills)",38.95,0,31048,48662,23.61,46.91,30,70,145,26.9,11.76,17.24,42.22,76300,186800,442502,null,null,50.29,26.29,42.13,2.75],["011","Boone","Northeast",73.37,0,64951,23570,13.25,31.7,240,570,1794,16.61,2.51,20.55,47.68,88700,205900,431825,11984,36.67,62.67,35.05,43.52,1.36],["013","Box Butte","Panhandle",64.76,0,71257,38777,10.93,29.34,380,1020,3461,12.77,3.04,20.1,46.63,135200,313600,672485,2299,9.23,54.65,33.24,38.93,1.44],["015","Boyd","North (Sandhills)",67.56,0,45136,21677,14.76,37.52,90,240,637,18.05,3.42,22.11,49.58,74600,167400,337598,7522,43.58,54.5,35.0,45.38,1.61],["017","Brown","North (Sandhills)",54.64,0,66795,55442,12.04,32.94,110,310,946,13.74,4.05,20.77,47.65,158500,363600,762990,4809,23.2,58.63,29.5,52.08,1.82],["019","Buffalo","Central",66.24,0,67081,34196,11.2,27.97,1490,3710,13269,14.54,1.64,23.06,51.52,133900,299000,580443,3168,26.21,56.03,38.32,55.01,1.47],["021","Burt","Northeast",64.44,0,38943,21487,12.88,30.98,280,680,2198,15.51,2.34,23.72,51.9,71500,156400,301304,4728,28.39,50.1,33.43,59.53,1.78],["023","Butler","East",73.67,0,44773,16005,11.55,29.03,330,820,2815,13.53,2.59,23.39,51.51,84900,187000,363102,5581,17.91,62.58,32.7,59.37,1.1],["025","Cass","East",75.78,0,49075,15683,9.99,26.12,920,2420,9254,11.17,1.14,24.88,54.38,77000,168400,309598,3897,20.71,54.94,44.81,58.7,1.27],["027","Cedar","Northeast",76.61,0,70719,21587,12.6,30.47,350,830,2740,15.11,2.63,21.02,48.26,96300,221100,458072,11201,44.41,52.79,32.87,51.56,1.18],["029","Chase","Southwest",57.2,0,62013,46395,14.75,34.96,170,410,1167,20.14,5.23,22.93,50.85,128800,285600,561637,5631,0.76,52.24,32.85,60.35,2.07],["031","Cherry","North (Sandhills)",69.88,0,504621,217473,15.07,36.81,210,500,1370,20.22,4.51,17.5,43.64,628000,1565900,3588526,5656,19.93,56.34,37.96,25.18,1.52],["033","Cheyenne","Panhandle",58.1,0,95247,68698,12.08,31.33,360,930,2979,14.54,2.92,20.49,49.05,151600,363000,740115,4443,20.5,49.82,44.4,42.16,2.32],["035","Clay","Southeast",64.67,0,48284,26382,10.79,27.53,220,560,2040,13.09,1.8,22.67,50.47,70900,157800,312567,6340,23.87,53.19,31.59,58.57,2.11],["037","Colfax","East",null,1,1704,11445,11.26,26.11,320,740,2830,14.13,3.18,23.57,51.89,59300,130600,251779,5717,38.74,61.14,35.41,57.8,1.14],["039","Cuming","Northeast",76.61,0,59868,18279,14.02,33.23,370,870,2624,17.8,3.24,22.02,49.71,78000,176100,354366,9066,14.9,55.62,35.04,49.39,1.29],["041","Custer","Central",73.25,0,226524,82731,12.93,31.73,400,990,3104,16.95,2.56,20.78,47.75,336000,772000,1616740,6888,15.67,55.79,32.64,46.8,1.28],["043","Dakota","Northeast",81.45,0,22806,5195,11.09,27.09,530,1290,4767,14.2,3.09,26.86,56.54,41100,86500,153041,1813,39.01,64.74,38.45,72.58,0.85],["045","Dawes","Panhandle",61.47,0,112941,70782,14.58,32.39,310,690,2133,16.78,4.9,20.41,48.87,161800,387500,792909,2073,43.76,73.16,44.49,38.46,2.23],["047","Dawson","Central",64.55,0,68662,37710,10.98,28.28,670,1720,6068,14.17,2.18,23.02,51.13,141900,315100,616362,2294,28.07,54.44,33.84,60.24,1.53],["049","Deuel","Panhandle",59.78,0,37992,25558,15.77,37.08,110,250,683,19.47,4.59,24.52,52.96,67300,145400,274516,null,null,50.43,36.18,58.79,2.33],["051","Dixon","Northeast",80.28,0,50194,12327,14.1,33.7,240,560,1674,18.4,2.75,23.14,51.69,67000,149700,289697,6498,45.59,52.74,41.99,46.21,1.06],["053","Dodge","East",81.03,0,51300,12006,12.13,29.71,1230,3020,10150,13.71,1.94,24.7,53.91,76500,167100,309861,3963,38.73,58.63,38.35,66.05,0.97],["055","Douglas","Omaha area",63.66,0,9187,5245,8.87,23.74,13010,34830,146697,10.23,0.41,21.45,49.91,14600,34000,68052,1779,33.43,53.92,43.59,45.53,1.93],["057","Dundy","Southwest",60.27,0,65821,43388,13.95,33.55,80,190,573,16.06,5.63,22.54,51.49,130300,297600,577901,null,null,67.93,43.65,49.01,1.88],["059","Fillmore","Southeast",77.55,0,60169,17417,11.89,30.51,230,580,1895,14.35,2.75,24.08,52.82,85100,186800,353611,8953,23.84,50.35,32.15,68.26,1.23],["061","Franklin","South central",null,1,6640,19376,15.36,34.16,170,370,1076,16.64,3.0,23.37,51.03,83700,182700,357952,4694,14.02,51.17,31.25,55.05,1.35],["063","Frontier","Southwest",63.14,0,78808,46000,17.3,37.68,140,300,795,21.01,4.43,20.99,48.33,127000,292400,605043,6776,19.52,52.62,34.72,46.61,1.9],["065","Furnas","South central",null,1,14402,30988,13.21,33.62,200,520,1534,16.36,2.45,23.03,51.64,103800,232700,450744,3943,30.68,50.59,39.38,52.03,1.72],["067","Gage","Southeast",62.59,0,43045,25733,12.54,30.8,860,2110,6858,16.17,1.77,22.65,51.4,118800,269500,524318,6632,21.38,54.5,42.34,51.47,1.23],["069","Garden","Panhandle",72.52,0,141925,53793,16.63,37.55,110,250,675,21.33,5.63,22.15,51.14,233000,538000,1051904,3139,36.06,60.05,47.26,40.21,1.28],["071","Garfield","North (Sandhills)",57.49,0,24468,18090,14.05,34.34,70,180,533,18.01,6.25,22.98,51.46,82600,185000,359434,10227,49.06,50.9,41.22,53.1,1.26],["073","Gosper","South central",63.96,0,36987,20839,12.83,35.01,90,240,677,16.4,3.04,22.54,50.69,64000,144000,284193,18264,49.41,58.97,34.73,54.58,1.83],["075","Grant","North (Sandhills)",62.18,0,29130,17717,10.81,31.94,20,60,201,10.45,5.92,15.95,41.4,79300,205900,497440,null,null,37.01,33.07,21.87,0.89],["077","Greeley","Central",68.54,0,44015,20206,16.65,36.98,130,290,783,21.46,4.84,19.7,46.05,70700,165200,358806,14498,42.55,56.88,33.51,38.52,1.41],["079","Hall","Central",73.37,0,43688,15856,10.8,27.25,1650,4150,15239,12.75,1.52,23.72,52.8,71800,159800,302595,2224,23.14,59.96,42.44,54.18,1.31],["081","Hamilton","East",75.93,0,60736,19250,11.27,28.04,340,840,3010,13.09,2.51,24.04,52.66,79500,174200,330743,10170,17.14,53.08,33.78,64.2,1.46],["083","Harlan","South central",72.74,0,48182,18059,14.22,35.03,150,360,1027,18.5,2.72,20.97,48.63,69000,160000,328946,6076,36.09,59.15,35.81,45.99,1.37],["085","Hayes","Southwest",69.06,0,73553,32960,18.0,40.67,50,100,256,25.0,7.17,20.61,48.36,93100,218500,451729,10306,23.93,48.11,41.67,35.54,1.82],["087","Hitchcock","Southwest",68.17,0,61056,28509,15.26,36.07,130,320,874,18.42,4.23,21.39,49.54,94900,219700,443453,5731,37.29,54.2,44.9,36.71,1.61],["089","Holt","North (Sandhills)",62.96,0,152135,89490,13.03,31.9,380,930,2927,16.19,2.6,20.38,47.35,310700,721900,1524598,5930,20.58,52.48,35.06,42.38,1.47],["091","Hooker","North (Sandhills)",71.02,0,36358,14836,16.88,36.3,30,70,181,19.34,10.12,17.28,41.71,77300,186600,447462,null,null,45.45,26.26,36.68,0.83],["093","Howard","Central",null,1,8390,22651,12.0,30.85,240,600,1959,15.26,2.7,19.0,44.59,65400,153500,344127,5343,17.09,56.55,28.28,38.86,1.65],["095","Jefferson","Southeast",82.69,0,76593,16037,12.99,33.48,310,790,2348,16.82,3.49,23.51,52.18,82200,182400,349537,6528,19.07,53.79,41.35,51.89,1.15],["097","Johnson","Southeast",78.8,0,47047,12656,13.53,31.67,160,360,1148,15.94,3.32,22.23,50.77,51400,117400,231284,4478,23.46,46.67,44.92,36.51,1.37],["099","Kearney","South central",null,1,873,16545,12.53,29.62,270,650,2180,15.37,3.35,24.23,52.66,77000,167300,317693,15409,52.15,56.47,32.88,64.7,1.3],["101","Keith","Southwest",47.26,0,56024,62508,16.22,37.9,470,1090,2881,22.56,3.0,22.59,51.18,145000,328600,641921,2838,48.18,59.16,41.8,48.95,2.43],["103","Keya Paha","North (Sandhills)",58.5,0,34433,24429,16.43,39.45,40,100,244,25.41,7.29,19.49,45.52,95000,221900,487485,8246,1.13,62.78,34.7,32.33,1.25],["105","Kimball","Panhandle",58.65,0,78461,55321,17.85,40.35,200,450,1120,24.02,5.21,21.33,49.27,127100,293500,595684,3209,33.31,56.13,41.09,40.93,2.32],["107","Knox","Northeast",80.76,0,149436,35602,14.37,34.15,390,920,2684,18.22,2.0,19.17,46.5,125900,305400,656697,9412,13.35,53.59,39.78,34.12,1.36],["109","Lancaster","Lancaster",null,2,null,null,9.84,25.9,7780,20480,79065,11.63,0.59,21.86,49.63,89100,202200,407381,1855,31.21,51.03,38.69,46.54,0.73],["111","Lincoln","Southwest",72.11,0,210464,81393,12.8,32.02,1250,3130,9772,16.14,2.2,20.93,47.63,323300,735700,1544565,2280,27.54,53.92,33.94,41.41,1.32],["113","Logan","North (Sandhills)",31.68,0,23250,50147,13.2,31.34,30,70,236,16.1,6.21,16.89,40.04,61400,145600,363561,null,null,64.58,25.0,27.52,3.45],["115","Loup","North (Sandhills)",71.12,0,18106,7351,12.08,33.42,20,60,179,14.53,6.54,17.51,46.54,61100,162600,349280,9228,63.85,69.94,51.45,22.28,0.53],["119","Madison","Northeast",72.0,0,53330,20743,10.14,26.04,960,2470,9465,11.19,1.64,21.59,49.42,73100,167300,338587,2845,19.71,53.84,31.87,55.24,1.53],["117","McPherson","North (Sandhills)",87.77,0,65921,9184,12.35,34.24,20,50,138,18.12,9.04,20.77,48.95,113800,268300,548039,null,null,66.07,41.96,40.22,0.42],["121","Merrick","East",64.37,0,40295,22303,11.98,29.01,320,760,2634,13.9,3.2,23.42,51.06,71100,155000,303626,6369,25.54,51.4,30.72,56.23,1.84],["123","Morrill","Panhandle",58.25,0,96066,68843,13.35,32.08,200,480,1482,17.34,3.78,20.07,47.21,181400,426500,903598,3003,6.12,56.26,38.81,32.93,1.9],["125","Nance","East",73.99,0,41633,14634,13.48,31.66,130,310,978,15.03,4.24,22.43,51.05,61200,139200,272731,3723,32.33,50.49,41.55,47.65,1.34],["127","Nemaha","Southeast",74.71,0,48411,16389,10.69,29.08,200,550,1875,12.11,3.34,25.06,55.7,60800,135300,242824,7690,29.71,58.39,55.33,51.37,1.69],["129","Nuckolls","Southeast",72.84,0,39224,14627,14.37,35.63,230,570,1602,19.16,3.13,23.13,51.5,83600,186100,361389,13606,67.47,55.73,37.74,58.42,1.01],["131","Otoe","Southeast",75.56,0,60731,19640,12.8,31.5,670,1650,5252,16.09,2.89,22.92,51.01,82500,183600,359944,3552,30.82,58.47,35.96,54.68,1.36],["133","Pawnee","Southeast",61.59,0,22660,14134,19.64,42.42,170,370,874,28.6,3.62,20.84,48.45,55300,128700,265572,13106,11.68,54.81,37.45,41.16,1.33],["135","Perkins","Southwest",64.07,0,79649,44660,13.55,31.39,130,290,938,16.84,3.86,22.3,49.89,124700,278800,558937,10403,47.57,56.06,34.16,53.46,2.0],["137","Phelps","South central",76.63,0,42980,13111,14.16,31.34,380,840,2675,16.86,3.46,22.13,49.37,73100,163100,330260,7023,31.69,65.12,28.43,58.24,0.99],["139","Pierce","Northeast",70.48,0,54349,22760,11.85,30.15,260,670,2221,15.85,2.09,23.88,52.58,84700,186600,354901,6236,30.99,54.14,37.58,57.75,1.6],["141","Platte","East",78.34,0,73014,20190,12.88,29.69,1260,2900,9777,16.09,1.82,19.52,46.06,78700,185600,403002,3373,25.93,58.52,31.66,44.16,1.25],["143","Polk","East",69.0,0,40596,18236,13.78,31.56,230,530,1669,15.16,2.87,23.28,52.0,63600,142000,273121,18740,19.54,54.93,39.83,56.39,1.67],["145","Red Willow","Southwest",71.02,0,65927,26907,11.93,28.3,390,930,3289,11.92,3.17,23.09,51.21,102900,228200,445616,5136,13.34,55.83,33.21,57.16,1.51],["147","Richardson","Southeast",64.96,0,40855,22042,13.81,32.92,380,900,2748,17.5,2.9,22.9,51.77,76700,173500,335089,8802,50.96,58.66,45.06,43.0,1.64],["149","Rock","North (Sandhills)",null,1,33362,44431,15.96,38.45,70,160,416,22.36,4.74,17.91,44.27,113600,280900,634416,7294,14.2,59.35,31.42,44.99,1.75],["151","Saline","Southeast",76.54,0,46347,14207,10.61,25.13,410,980,3903,13.6,2.5,22.34,50.78,78600,178800,352080,5668,9.88,53.42,41.5,45.71,1.01],["153","Sarpy","Omaha area",82.73,0,25269,5276,7.69,21.21,4010,11050,52128,8.51,0.61,25.12,54.55,19900,43100,79075,1324,29.47,53.41,43.43,65.17,1.67],["155","Saunders","East",74.86,0,68032,22842,11.37,28.14,830,2060,7308,13.38,1.79,23.1,51.04,99500,219800,430757,4112,16.61,55.58,33.75,54.57,1.33],["157","Scotts Bluff","Panhandle",52.58,0,53909,48612,11.66,29.39,1220,3070,10451,14.08,1.61,21.3,48.8,90000,206200,422587,1527,40.88,56.81,38.05,44.27,2.88],["159","Seward","East",70.37,0,52151,21961,10.59,27.53,520,1350,4888,12.58,1.9,23.28,51.33,79000,174200,339464,3905,23.93,46.42,34.09,57.56,1.62],["161","Sheridan","Panhandle",null,1,4766,96848,17.29,38.13,270,600,1563,22.78,5.04,19.88,48.25,311000,754600,1563810,5439,17.43,55.65,45.39,32.34,1.55],["163","Sherman","Central",77.44,0,42152,12277,13.54,33.56,140,340,999,19.12,2.73,22.46,50.22,78200,174900,348258,8866,36.36,61.55,35.31,48.39,0.88],["165","Sioux","Panhandle",56.04,0,81043,63562,18.76,44.98,50,130,292,26.03,7.88,20.04,47.48,241500,572200,1205143,null,null,52.7,36.98,44.14,1.32],["167","Stanton","Northeast",69.45,0,33604,14785,11.57,28.79,210,520,1810,13.48,3.44,21.97,49.7,57700,130600,262875,7465,42.93,64.03,34.47,52.79,1.41],["169","Thayer","Southeast",73.8,0,49623,17619,14.81,34.11,240,550,1618,17.68,3.05,21.89,49.72,76300,173300,348639,13219,7.86,60.44,34.46,52.92,1.26],["171","Thomas","North (Sandhills)",76.4,0,42345,13084,14.18,40.99,30,80,207,20.29,9.82,20.19,47.58,74300,175100,368027,null,null,55.02,44.54,26.56,0.89],["173","Thurston","Northeast",80.02,0,27244,6802,9.07,25.38,110,310,1214,9.88,1.78,24.83,53.93,46700,101400,188107,3203,10.31,50.96,39.23,62.1,0.9],["175","Valley","Central",73.51,0,50355,18142,13.35,33.76,180,450,1325,19.62,2.89,20.99,48.53,73400,169800,349886,7266,20.17,62.75,36.81,47.22,1.3],["177","Washington","East",76.62,0,41965,12806,10.32,27.05,720,1900,7010,12.64,1.9,22.59,50.28,49900,111100,220970,3047,25.11,51.7,36.55,48.12,1.45],["179","Wayne","Northeast",null,1,11239,15011,12.76,31.09,290,710,2299,16.66,3.36,22.07,50.06,60500,137200,274062,9756,34.69,61.45,34.67,54.49,1.37],["181","Webster","South central",60.68,0,42898,27802,11.74,29.65,140,360,1203,12.55,2.31,23.3,51.89,83200,185300,356998,5446,44.65,65.4,35.69,59.35,1.95],["183","Wheeler","North (Sandhills)",64.04,0,33057,18561,21.84,45.52,60,130,279,28.67,10.11,18.97,44.57,69300,162900,365420,19676,41.92,58.79,33.64,29.31,1.27],["185","York","East",76.39,0,58841,18190,11.36,28.1,490,1210,4314,14.44,2.23,23.38,51.56,81800,180400,349793,5571,23.98,55.49,30.22,63.95,1.3]],"geo":{"029":[[[[222.8,409.8],[225.3,370.2],[306.2,375.0],[303.6,428.5],[221.9,423.8],[222.8,409.8]]]],"125":[[[[659.6,268.5],[681.4,269.0],[688.1,264.6],[705.8,264.8],[712.1,262.7],[726.4,262.8],[726.1,283.1],[725.6,296.3],[703.7,296.1],[703.7,298.3],[686.0,298.0],[680.4,302.4],[660.6,301.9],[661.3,281.9],[659.8,281.9],[659.2,281.9],[659.6,268.5]]]],"035":[[[[658.2,389.1],[710.2,390.1],[709.3,443.7],[657.5,442.7],[656.9,442.7],[658.2,389.1]]]],"171":[[[[374.4,164.3],[439.5,167.7],[437.4,221.0],[386.9,218.6],[372.1,217.7],[374.4,164.3]]]],"071":[[[[557.0,172.1],[609.0,173.6],[607.6,227.1],[556.4,225.5],[555.3,225.5],[557.0,172.1]]]],"041":[[[[438.9,221.0],[502.8,223.6],[555.3,225.5],[556.4,225.5],[554.6,278.8],[555.6,278.9],[553.4,332.3],[528.4,331.5],[437.2,327.8],[435.6,327.7],[438.2,274.4],[436.5,274.3],[438.9,221.0]]]],"003":[[[[662.2,121.4],[714.3,122.4],[713.2,175.9],[712.9,202.6],[660.7,201.7],[660.8,174.9],[662.2,121.4]]]],"093":[[[[607.8,280.5],[659.2,281.9],[659.8,281.9],[658.5,335.4],[608.8,334.1],[605.8,334.0],[607.8,280.5]]]],"005":[[[[243.0,210.1],[306.2,213.8],[308.4,213.9],[305.3,267.3],[239.7,263.5],[243.0,210.1]]]],"143":[[[[711.3,317.0],[718.6,307.6],[737.9,292.9],[746.6,288.6],[754.9,287.7],[764.2,283.5],[763.5,337.3],[711.1,336.5],[711.3,317.0]]]],"159":[[[[763.5,337.3],[815.7,338.1],[814.9,391.7],[762.7,391.0],[763.5,337.3]]]],"137":[[[[501.4,386.2],[527.3,389.3],[554.6,391.9],[552.9,439.6],[500.9,437.7],[499.6,437.6],[501.4,386.2]]]],"039":[[[[805.0,177.2],[827.1,177.4],[857.3,177.7],[857.3,189.1],[857.0,231.3],[817.3,230.8],[804.4,230.7],[805.0,177.2]]]],"087":[[[[302.7,482.1],[305.8,428.6],[368.7,432.1],[370.9,432.2],[368.2,485.6],[302.7,482.1],[302.5,482.1],[302.7,482.1]]]],"167":[[[[765.7,176.6],[805.0,177.2],[804.4,230.7],[778.1,230.3],[765.0,230.1],[765.7,176.6]]]],"179":[[[[766.4,136.5],[805.7,137.1],[805.5,150.4],[827.5,150.7],[827.1,177.4],[805.0,177.2],[765.7,176.6],[766.4,136.5]]]],"001":[[[[606.9,389.0],[607.3,387.6],[657.7,389.0],[658.2,389.1],[656.9,442.7],[605.5,441.3],[606.9,389.0]]]],"073":[[[[462.7,382.3],[495.1,383.7],[501.4,386.2],[499.6,437.6],[447.4,435.5],[447.9,422.0],[461.1,422.6],[462.7,382.3]]]],"059":[[[[710.2,390.1],[762.7,391.0],[761.8,444.7],[709.7,443.8],[709.3,443.7],[710.2,390.1]]]],"155":[[[[816.9,275.4],[826.7,277.5],[835.0,276.1],[841.2,279.9],[855.2,278.8],[866.3,285.0],[871.8,289.5],[873.4,297.1],[879.8,304.8],[878.1,309.6],[882.5,316.4],[884.3,327.9],[881.0,332.9],[883.3,338.7],[879.8,343.3],[866.8,343.1],[866.8,338.6],[816.0,338.1],[816.9,275.4]]]],"045":[[[[86.7,5.0],[142.7,9.3],[165.8,11.0],[163.3,44.0],[165.5,44.1],[161.7,97.0],[86.7,91.8],[82.7,91.5],[86.9,38.3],[84.4,38.1],[86.7,5.0]]]],"151":[[[[762.7,391.0],[814.9,391.7],[814.8,418.6],[814.1,445.4],[761.8,444.7],[762.7,391.0]]]],"019":[[[[528.4,331.5],[553.4,332.3],[605.8,334.0],[608.8,334.1],[607.3,387.6],[606.9,389.0],[585.9,394.1],[554.6,391.9],[527.3,389.3],[526.4,384.9],[528.4,331.5]]]],"083":[[[[500.9,437.7],[552.9,439.6],[551.2,493.3],[499.5,491.5],[499.1,491.5],[500.9,437.7]]]],"047":[[[[437.2,327.8],[528.4,331.5],[526.4,384.9],[527.3,389.3],[501.4,386.2],[495.1,383.7],[462.7,382.3],[435.0,381.1],[437.2,327.8]]]],"175":[[[[556.4,225.5],[607.6,227.1],[608.4,227.2],[606.9,280.5],[555.6,278.9],[554.6,278.8],[556.4,225.5]]]],"009":[[[[439.5,167.7],[450.7,168.2],[504.8,170.4],[502.8,223.6],[438.9,221.0],[437.4,221.0],[439.5,167.7]]]],"099":[[[[554.6,391.9],[585.9,394.1],[606.9,389.0],[605.5,441.3],[605.2,441.3],[552.9,439.6],[554.6,391.9]]]],"133":[[[[866.2,459.2],[912.1,459.4],[918.7,459.5],[918.6,499.7],[892.1,499.7],[866.0,499.5],[866.2,459.2]]]],"185":[[[[711.1,336.5],[763.5,337.3],[762.7,391.0],[710.2,390.1],[711.1,336.5]]]],"077":[[[[608.4,227.2],[660.1,228.4],[659.6,268.5],[659.2,281.9],[607.8,280.5],[606.9,280.5],[608.4,227.2]]]],"097":[[[[866.4,419.1],[912.1,419.2],[912.1,459.4],[866.2,459.2],[866.4,419.1]]]],"183":[[[[609.0,173.6],[660.8,174.9],[660.7,201.7],[660.1,228.4],[608.4,227.2],[607.6,227.1],[609.0,173.6]]]],"105":[[[[5.3,246.4],[81.8,252.4],[77.8,305.6],[76.5,312.6],[54.7,311.0],[0.0,306.5],[5.3,246.4]]]],"147":[[[[918.6,499.7],[918.7,459.5],[971.5,459.3],[979.2,461.4],[980.0,471.0],[989.4,480.1],[986.8,490.5],[988.5,494.5],[995.6,495.2],[1000.0,499.5],[996.4,499.5],[944.4,499.7],[918.6,499.7]]]],"145":[[[[370.9,432.2],[435.5,435.1],[433.7,488.8],[370.5,485.8],[368.2,485.6],[370.9,432.2]]]],"011":[[[[660.7,201.7],[712.9,202.6],[712.7,229.4],[712.1,262.7],[705.8,264.8],[688.1,264.6],[681.4,269.0],[659.6,268.5],[660.1,228.4],[660.7,201.7]]]],"163":[[[[555.6,278.9],[606.9,280.5],[607.8,280.5],[605.8,334.0],[553.4,332.3],[555.6,278.9]]]],"079":[[[[608.8,334.1],[658.5,335.4],[658.3,362.8],[657.7,389.0],[607.3,387.6],[608.8,334.1]]]],"017":[[[[452.4,51.3],[459.3,57.5],[477.5,63.7],[489.4,64.8],[498.5,70.3],[509.7,71.4],[508.1,117.0],[509.5,117.0],[507.6,170.5],[504.8,170.4],[450.7,168.2],[453.1,114.9],[451.3,114.8],[453.7,61.4],[452.4,51.3]]]],"131":[[[[866.6,378.9],[938.8,379.0],[932.5,387.0],[937.9,395.4],[944.0,398.1],[948.4,405.9],[946.7,409.6],[947.1,418.3],[953.2,419.0],[912.1,419.2],[866.4,419.1],[866.6,378.9]]]],"089":[[[[557.0,61.8],[568.7,56.4],[591.0,49.2],[598.2,57.2],[603.6,57.0],[617.9,63.9],[623.8,63.2],[631.8,67.9],[645.2,70.3],[650.5,69.0],[662.8,71.5],[661.6,121.4],[662.2,121.4],[660.8,174.9],[609.0,173.6],[557.0,172.1],[555.7,172.0],[557.6,118.7],[556.4,118.7],[558.1,65.2],[557.0,61.8]]]],"177":[[[[869.4,240.3],[906.0,240.5],[909.0,245.2],[906.6,250.0],[910.6,257.2],[908.9,261.4],[913.7,267.3],[916.7,262.4],[920.2,267.6],[919.3,273.0],[928.6,275.5],[927.0,285.5],[882.4,285.1],[882.4,278.4],[878.1,278.3],[871.5,271.6],[869.4,264.9],[869.4,240.3]]]],"037":[[[[778.1,230.3],[804.4,230.7],[817.3,230.8],[816.9,274.9],[804.4,281.3],[785.8,286.8],[777.2,285.6],[778.1,230.3]]]],"013":[[[[86.7,91.8],[161.7,97.0],[164.4,97.2],[163.2,109.9],[161.4,150.6],[165.9,150.9],[165.4,164.4],[146.9,163.7],[90.6,159.2],[86.3,158.7],[87.4,145.4],[82.6,145.0],[86.7,91.8]]]],"085":[[[[306.2,375.0],[317.5,375.6],[371.4,378.1],[368.7,432.1],[305.8,428.6],[303.6,428.5],[306.2,375.0]]]],"031":[[[[244.4,16.5],[295.1,20.1],[339.2,22.3],[453.4,27.9],[452.4,51.3],[453.7,61.4],[451.3,114.8],[453.1,114.9],[450.7,168.2],[439.5,167.7],[374.4,164.3],[309.2,160.1],[244.1,155.6],[240.3,155.2],[243.9,102.1],[240.7,101.8],[244.0,49.4],[242.1,49.2],[244.4,16.5]]]],"055":[[[[866.3,285.0],[882.4,285.1],[927.0,285.5],[925.8,294.3],[933.7,297.6],[932.3,302.8],[927.8,301.8],[929.9,309.0],[928.6,316.3],[882.5,316.4],[878.1,309.6],[879.8,304.8],[873.4,297.1],[871.8,289.5],[866.3,285.0]]]],"053":[[[[817.3,230.8],[857.0,231.3],[869.5,231.3],[869.4,240.3],[869.4,264.9],[871.5,271.6],[878.1,278.3],[882.4,278.4],[882.4,285.1],[866.3,285.0],[855.2,278.8],[841.2,279.9],[835.0,276.1],[826.7,277.5],[816.9,275.4],[816.9,274.9],[817.3,230.8]]]],"149":[[[[509.7,71.4],[525.2,74.0],[539.1,66.1],[557.0,61.8],[558.1,65.2],[556.4,118.7],[557.6,118.7],[555.7,172.0],[507.6,170.5],[509.5,117.0],[508.1,117.0],[509.7,71.4]]]],"139":[[[[714.3,122.4],[753.4,123.0],[766.6,123.1],[766.4,136.5],[765.7,176.6],[713.2,175.9],[714.3,122.4]]]],"109":[[[[814.9,391.7],[815.7,338.1],[816.0,338.1],[866.8,338.6],[866.8,343.1],[866.6,378.9],[866.4,419.1],[814.8,418.6],[814.9,391.7]]]],"081":[[[[658.3,362.8],[674.3,345.3],[681.0,341.6],[691.3,331.3],[704.6,325.9],[711.3,317.0],[711.1,336.5],[710.2,390.1],[658.2,389.1],[657.7,389.0],[658.3,362.8]]]],"119":[[[[713.2,175.9],[765.7,176.6],[765.0,230.1],[712.7,229.4],[712.9,202.6],[713.2,175.9]]]],"121":[[[[659.8,281.9],[661.3,281.9],[660.6,301.9],[680.4,302.4],[686.0,298.0],[703.7,298.3],[703.7,296.1],[725.6,296.3],[726.1,283.1],[738.1,283.3],[737.9,292.9],[718.6,307.6],[711.3,317.0],[704.6,325.9],[691.3,331.3],[681.0,341.6],[674.3,345.3],[658.3,362.8],[658.5,335.4],[659.8,281.9]]]],"015":[[[[558.3,32.1],[642.2,34.6],[645.5,42.5],[662.7,52.9],[662.8,71.5],[650.5,69.0],[645.2,70.3],[631.8,67.9],[623.8,63.2],[617.9,63.9],[603.6,57.0],[598.2,57.2],[591.0,49.2],[568.7,56.4],[557.0,61.8],[558.3,32.1]]]],"025":[[[[866.8,343.1],[879.8,343.3],[883.3,338.7],[896.0,346.3],[913.4,335.6],[921.3,337.6],[933.6,337.5],[934.7,344.3],[939.4,349.9],[938.1,354.9],[941.1,360.8],[937.3,366.4],[938.8,379.0],[866.6,378.9],[866.8,343.1]]]],"135":[[[[228.3,323.1],[319.8,328.5],[317.5,375.6],[306.2,375.0],[225.3,370.2],[225.9,362.2],[228.2,323.3],[228.3,323.1]]]],"129":[[[[656.1,496.3],[657.5,442.7],[709.3,443.7],[709.7,443.8],[708.6,497.5],[695.8,497.2],[656.1,496.3]]]],"065":[[[[435.5,435.1],[447.4,435.5],[499.6,437.6],[500.9,437.7],[499.1,491.5],[435.4,488.9],[433.7,488.8],[435.5,435.1]]]],"051":[[[[805.7,137.1],[806.5,74.0],[810.3,74.2],[812.3,80.4],[818.6,78.4],[829.9,83.1],[830.3,88.0],[838.5,88.9],[843.0,92.1],[840.3,97.9],[848.5,106.6],[849.1,110.9],[839.0,110.7],[838.2,148.6],[838.3,150.8],[827.5,150.7],[805.5,150.4],[805.7,137.1]]]],"067":[[[[813.5,499.1],[814.1,445.4],[814.8,418.6],[866.4,419.1],[866.2,459.2],[866.0,499.5],[826.4,499.2],[813.5,499.1]]]],"113":[[[[386.9,218.6],[437.4,221.0],[438.9,221.0],[436.5,274.3],[384.0,271.8],[386.9,218.6]]]],"043":[[[[849.1,110.9],[852.3,113.9],[860.3,112.3],[863.7,117.4],[869.9,116.2],[875.5,117.2],[877.2,123.0],[873.2,130.1],[872.9,137.6],[879.8,149.1],[838.2,148.6],[839.0,110.7],[849.1,110.9]]]],"127":[[[[912.1,419.2],[953.2,419.0],[957.6,413.0],[958.8,420.0],[954.3,421.9],[955.2,427.4],[964.5,451.3],[971.4,454.8],[971.2,458.9],[971.5,459.3],[918.7,459.5],[912.1,459.4],[912.1,419.2]]]],"049":[[[[166.9,285.4],[230.0,289.6],[228.3,323.1],[228.2,323.3],[163.3,319.0],[165.0,312.0],[166.9,285.4]]]],"173":[[[[827.5,150.7],[838.3,150.8],[838.2,148.6],[879.8,149.1],[883.5,156.3],[879.7,158.6],[881.3,167.0],[889.7,174.7],[889.1,184.4],[884.9,189.3],[857.3,189.1],[857.3,177.7],[827.1,177.4],[827.5,150.7]]]],"161":[[[[165.8,11.0],[244.4,16.5],[242.1,49.2],[244.0,49.4],[240.7,101.8],[243.9,102.1],[240.3,155.2],[244.1,155.6],[243.0,169.0],[236.4,168.5],[167.7,164.5],[165.4,164.4],[165.9,150.9],[161.4,150.6],[163.2,109.9],[164.4,97.2],[161.7,97.0],[165.5,44.1],[163.3,44.0],[165.8,11.0]]]],"165":[[[[26.0,0.0],[86.7,5.0],[84.4,38.1],[86.9,38.3],[82.7,91.5],[86.7,91.8],[82.6,145.0],[87.4,145.4],[86.3,158.7],[13.1,153.0],[21.1,59.6],[26.0,0.0]]]],"153":[[[[882.5,316.4],[928.6,316.3],[937.6,317.9],[933.4,321.0],[935.5,332.1],[933.6,337.5],[921.3,337.6],[913.4,335.6],[896.0,346.3],[883.3,338.7],[881.0,332.9],[884.3,327.9],[882.5,316.4]]]],"069":[[[[167.7,164.5],[236.4,168.5],[233.7,209.5],[243.0,210.1],[239.7,263.5],[231.7,262.9],[230.0,289.6],[166.9,285.4],[168.8,258.7],[166.2,251.8],[169.5,205.0],[166.3,204.8],[165.4,195.8],[167.7,164.5]]]],"057":[[[[221.9,423.8],[303.6,428.5],[305.8,428.6],[302.7,482.1],[302.5,482.1],[292.6,481.6],[218.5,477.0],[221.9,423.8]]]],"023":[[[[764.2,283.5],[773.4,283.0],[777.2,285.6],[785.8,286.8],[804.4,281.3],[816.9,274.9],[816.9,275.4],[816.0,338.1],[815.7,338.1],[763.5,337.3],[764.2,283.5]]]],"169":[[[[709.7,443.8],[761.8,444.7],[761.0,498.3],[708.6,497.5],[709.7,443.8]]]],"063":[[[[371.4,378.1],[435.0,381.1],[462.7,382.3],[461.1,422.6],[447.9,422.0],[447.4,435.5],[435.5,435.1],[370.9,432.2],[368.7,432.1],[371.4,378.1]]]],"115":[[[[504.8,170.4],[507.6,170.5],[555.7,172.0],[557.0,172.1],[555.3,225.5],[502.8,223.6],[504.8,170.4]]]],"157":[[[[13.1,153.0],[86.3,158.7],[90.6,159.2],[87.6,199.0],[86.2,205.7],[9.2,199.6],[13.1,153.0]]]],"075":[[[[236.4,168.5],[243.0,169.0],[244.1,155.6],[309.2,160.1],[306.2,213.8],[243.0,210.1],[233.7,209.5],[236.4,168.5]]]],"027":[[[[754.5,59.7],[762.0,57.4],[774.4,57.3],[784.1,60.8],[784.9,66.4],[790.5,67.9],[793.7,72.3],[806.5,74.0],[805.7,137.1],[766.4,136.5],[766.6,123.1],[753.4,123.0],[754.5,59.7]]]],"021":[[[[857.3,189.1],[884.9,189.3],[889.1,184.4],[894.4,186.3],[893.9,192.6],[905.2,196.1],[901.5,206.2],[904.1,212.3],[912.0,222.0],[908.2,233.6],[911.2,237.7],[906.0,240.5],[869.4,240.3],[869.5,231.3],[857.0,231.3],[857.3,189.1]]]],"095":[[[[761.0,498.3],[761.8,444.7],[814.1,445.4],[813.5,499.1],[761.0,498.3]]]],"111":[[[[320.9,268.3],[384.0,271.8],[436.5,274.3],[438.2,274.4],[435.6,327.7],[437.2,327.8],[435.0,381.1],[371.4,378.1],[317.5,375.6],[319.8,328.5],[317.9,321.7],[320.9,268.3]]]],"061":[[[[552.9,439.6],[605.2,441.3],[603.7,494.9],[564.2,493.7],[551.2,493.3],[552.9,439.6]]]],"141":[[[[712.7,229.4],[765.0,230.1],[778.1,230.3],[777.2,285.6],[773.4,283.0],[764.2,283.5],[754.9,287.7],[746.6,288.6],[737.9,292.9],[738.1,283.3],[726.1,283.1],[726.4,262.8],[712.1,262.7],[712.7,229.4]]]],"123":[[[[90.6,159.2],[146.9,163.7],[165.4,164.4],[167.7,164.5],[165.4,195.8],[166.3,204.8],[169.5,205.0],[166.2,251.8],[83.2,245.9],[86.2,205.7],[87.6,199.0],[90.6,159.2]]]],"103":[[[[453.4,27.9],[527.2,31.0],[558.3,32.1],[557.0,61.8],[539.1,66.1],[525.2,74.0],[509.7,71.4],[498.5,70.3],[489.4,64.8],[477.5,63.7],[459.3,57.5],[452.4,51.3],[453.4,27.9]]]],"117":[[[[308.4,213.9],[372.1,217.7],[386.9,218.6],[384.0,271.8],[320.9,268.3],[305.3,267.3],[308.4,213.9]]]],"033":[[[[81.8,252.4],[83.2,245.9],[166.2,251.8],[168.8,258.7],[166.9,285.4],[165.0,312.0],[163.3,319.0],[159.6,318.7],[76.5,312.6],[77.8,305.6],[81.8,252.4]]]],"007":[[[[9.2,199.6],[86.2,205.7],[83.2,245.9],[81.8,252.4],[5.3,246.4],[7.5,220.1],[9.2,199.6]]]],"107":[[[[662.7,52.9],[680.0,60.0],[692.9,71.8],[702.4,71.1],[709.4,64.0],[711.0,57.6],[716.2,56.2],[722.2,59.2],[737.7,59.2],[754.5,59.7],[753.4,123.0],[714.3,122.4],[662.2,121.4],[661.6,121.4],[662.8,71.5],[662.7,52.9]]]],"181":[[[[605.2,441.3],[605.5,441.3],[656.9,442.7],[657.5,442.7],[656.1,496.3],[629.4,495.6],[603.7,494.9],[605.2,441.3]]]],"091":[[[[309.2,160.1],[374.4,164.3],[372.1,217.7],[308.4,213.9],[306.2,213.8],[309.2,160.1]]]],"101":[[[[230.0,289.6],[231.7,262.9],[239.7,263.5],[305.3,267.3],[320.9,268.3],[317.9,321.7],[319.8,328.5],[228.3,323.1],[230.0,289.6]]]]},"outline":[[[[302.5,482.1],[292.6,481.6],[218.5,477.0],[221.9,423.8],[222.8,409.8],[225.3,370.2],[225.9,362.2],[228.2,323.3],[163.3,319.0],[159.6,318.7],[76.5,312.6],[54.7,311.0],[0.0,306.5],[5.3,246.4],[7.5,220.1],[9.2,199.6],[13.1,153.0],[21.1,59.6],[26.0,0.0],[86.7,5.0],[142.7,9.3],[165.8,11.0],[244.4,16.5],[295.1,20.1],[339.2,22.3],[453.4,27.9],[527.2,31.0],[558.3,32.1],[642.2,34.6],[645.5,42.5],[662.7,52.9],[680.0,60.0],[692.9,71.8],[702.4,71.1],[709.4,64.0],[711.0,57.6],[716.2,56.2],[722.2,59.2],[737.7,59.2],[754.5,59.7],[762.0,57.4],[774.4,57.3],[784.1,60.8],[784.9,66.4],[790.5,67.9],[793.7,72.3],[806.5,74.0],[810.3,74.2],[812.3,80.4],[818.6,78.4],[829.9,83.1],[830.3,88.0],[838.5,88.9],[843.0,92.1],[840.3,97.9],[848.5,106.6],[849.1,110.9],[852.3,113.9],[860.3,112.3],[863.7,117.4],[869.9,116.2],[875.5,117.2],[877.2,123.0],[873.2,130.1],[872.9,137.6],[879.8,149.1],[883.5,156.3],[879.7,158.6],[881.3,167.0],[889.7,174.7],[889.1,184.4],[894.4,186.3],[893.9,192.6],[905.2,196.1],[901.5,206.2],[904.1,212.3],[912.0,222.0],[908.2,233.6],[911.2,237.7],[906.0,240.5],[909.0,245.2],[906.6,250.0],[910.6,257.2],[908.9,261.4],[913.7,267.3],[916.7,262.4],[920.2,267.6],[919.3,273.0],[928.6,275.5],[927.0,285.5],[925.8,294.3],[933.7,297.6],[932.3,302.8],[927.8,301.8],[929.9,309.0],[928.6,316.3],[937.6,317.9],[933.4,321.0],[935.5,332.1],[933.6,337.5],[934.7,344.3],[939.4,349.9],[938.1,354.9],[941.1,360.8],[937.3,366.4],[938.8,379.0],[932.5,387.0],[937.9,395.4],[944.0,398.1],[948.4,405.9],[946.7,409.6],[947.1,418.3],[953.2,419.0],[957.6,413.0],[958.8,420.0],[954.3,421.9],[955.2,427.4],[964.5,451.3],[971.4,454.8],[971.2,458.9],[971.5,459.3],[979.2,461.4],[980.0,471.0],[989.4,480.1],[986.8,490.5],[988.5,494.5],[995.6,495.2],[1000.0,499.5],[996.4,499.5],[944.4,499.7],[918.6,499.7],[892.1,499.7],[866.0,499.5],[826.4,499.2],[813.5,499.1],[761.0,498.3],[708.6,497.5],[695.8,497.2],[656.1,496.3],[629.4,495.6],[603.7,494.9],[564.2,493.7],[551.2,493.3],[499.5,491.5],[499.1,491.5],[435.4,488.9],[433.7,488.8],[370.5,485.8],[368.2,485.6],[302.7,482.1]]]],"cities":{"Omaha":[927.3,306.2],"Lincoln":[839.2,374.1],"Grand Island":[651.7,353.7],"North Platte":[376.8,310.5],"Scottsbluff":[54.8,177.4],"Norfolk":[760.1,186.2],"Valentine":[413.4,45.4],"Kearney":[566.0,386.3]}};
+const R=D.rows.map(r=>Object.fromEntries(D.cols.map((c,i)=>[c,r[i]]))),by=Object.fromEntries(R.map(r=>[r.f,r]));
+const $=id=>document.getElementById(id),num=v=>Number(v).toLocaleString('en-US'),pct=v=>Math.round(v)+'%',usd=v=>'$'+num(v);
+const NE={so:1.52,sh:66.01,f10:21.1,f20:48.6,h10:10.46,h20:26.76,s75:12.498,inh:3092,out:29.3,plan:55.49,rent:44.6};
+const p1=v=>Number(v).toFixed(1)+'%';
+const M=[
+ {k:'so',e:0,t:'Farmland sold in an average year',s:'Share of all farm acres that sell in a year',b:[1,1.3,1.6,1.9],f:p1,
+  c:'In an average year 1.5% of Nebraska’s farmland sells. In 12 counties it is less than 1%, and in no county is it more than 3.5%.',
+  n:'Sales with a price in the state’s parcel file, 2022 to 2025, averaged over the four years.'},
+ {k:'sh',e:0,t:'Farmland that changed title with no price, 2022 to 2025',s:'Share of changed farm acres with no price',b:[60,65,70,75],f:pct,
+  c:'The share is highest in the eastern third of the state, about three of every four acres, and lowest in the Panhandle, about three of five.',
+  n:'Nine counties can’t be compared. Lancaster’s records hold only transfers with a price. Colfax, Franklin, Furnas, Howard, Kearney, Rock, Sheridan and Wayne seem to enter mostly sales.'},
+ {k:'f10',e:1,t:'Farmland likely to pass on in the next ten years',s:'Share of farm acres',b:[18,20,22,24],f:pct,
+  c:'Across the state about 9.8 million acres, one in five, will likely pass on in ten years. The share is higher where more land is rented, because landlords are older than the people who farm.',
+  n:'An estimate from the ages of farmers and landlords. County figures are rougher for land than for homes.'},
+ {k:'h10',e:1,t:'Homes likely to pass on in the next ten years',s:'Share of owner-occupied homes',b:[10,12,14,16],f:pct,
+  c:'About 56,000 homes will likely pass on in ten years: 9% of those in Douglas, Sarpy and Lancaster counties, and 12% in the other 90.',
+  n:'An estimate from homeowners’ ages and Nebraska death rates. The smallest counties have wide margins of error, because few homes there are sampled.'},
+ {k:'s75',e:0,t:'Homes with an owner 75 or older',s:'Share of owner-occupied homes',b:[12,15,18,21],f:pct,
+  c:'One Nebraska home in eight has an owner 75 or older. In 17 counties it is one in five or more.',
+  n:'Census Bureau, American Community Survey, 2020 to 2024. The smallest counties have wide margins of error, because few homes there are sampled.'},
+ {k:'inh',e:0,t:'Taxed inheritance per resident, a year',s:'Dollars per resident, above the tax-free amounts',b:[3000,5000,7000,10000],f:usd,
+  c:'Taxed inheritance comes to about $3,100 a year for each Nebraskan. It is $1,700 in Douglas, Sarpy and Lancaster counties together, and $4,900 in the other 90.',
+  n:'Average of the years ending June 2025 and June 2026. In small counties one large estate can move the figure. Eleven counties with fewer than ten taxed heirs in a year are left out.'},
+ {k:'out',e:0,t:'Taxed inheritance going to heirs in other states',s:'Share of taxed dollars',b:[15,25,35,45],f:pct,
+  c:'About 29% of the taxed money goes to heirs who live in other states.',
+  n:'Years ending June 2025 and June 2026 together. In small counties one large estate can move the figure. Eleven counties with fewer than ten taxed heirs in a year are left out.'},
+ {k:'plan',e:0,t:'Farmers and ranchers who make estate or succession decisions',s:'Share of farmers and ranchers',b:[50,54,58,62],f:pct,
+  c:'In 2022, 55% of Nebraska’s farmers and ranchers said they help make estate or succession decisions for their farm.',
+  n:'USDA, 2022 Census of Agriculture.'}];
+const st={m:M[0],f:null},TAG={so:'Record',sh:'Record',inh:'Record',out:'Record',s75:'Survey',plan:'Census',f10:'Estimate',h10:'Estimate'};
+const path=g=>g.map(p=>p.map(r=>'M'+r.map(q=>q.join(' ')).join('L')+'Z').join('')).join('');
+const why=(r,k)=>k==='sh'&&r.bad?'Not comparable':(k==='inh'||k==='out')&&r[k]==null?'Too few heirs to show':null;
+const map=$('map');
+map.innerHTML=`<defs><pattern id="hx" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--bg)"/><rect width="4" height="10" fill="var(--faint)"/></pattern></defs><g id="cs">${R.map(r=>`<path data-f="${r.f}" d="${path(D.geo[r.f])}"/>`).join('')}</g><path id="ol" d="${path(D.outline)}"/><path id="hov"/><path id="sel"/><g id="ct"></g>`;
+const big=['Omaha','Lincoln','North Platte','Scottsbluff'];
+const cityDraw=()=>{const w=map.clientWidth||700,z=1012/w,fs=Math.min(13*z,34);
+  $('ct').innerHTML=Object.entries(D.cities).filter(([n])=>w>=720||big.includes(n)||(w>=560&&n!=='Grand Island')).map(([n,[x,y]])=>{const end=n==='Omaha'||n==='Lincoln';return `<circle cx="${x}" cy="${y}" r="${3.6*z}"/><text x="${x+(end?-7:7)*z}" y="${y+4.5*z}" font-size="${fs}" text-anchor="${end?'end':'start'}">${n}</text>`}).join('')};
+const roMap=new ResizeObserver(cityDraw);roMap.observe(map);
+const cls=(m,v)=>{let i=0;while(i<4&&v>=m.b[i])i++;return i+1};
+const draw=()=>{const m=st.m,p=m.e?'b':'g';
+  for(const el of $('cs').children){const r=by[el.dataset.f],v=r[m.k];el.style.fill=v==null?'url(#hx)':`var(--${p}${cls(m,v)})`}
+  $('cap').textContent=m.c;$('mnote').textContent=m.n;
+  const F=m.f,lab=[`under ${F(m.b[0])}`,...[0,1,2].map(i=>`${F(m.b[i])} to ${F(m.b[i+1])}`),`${F(m.b[3])} or more`];
+  $('leg').innerHTML=`<span class="tag${m.e?' e':''}">${TAG[m.k]}</span><b>${m.s}</b>`+lab.map((l,i)=>`<span><i style="background:var(--${p}${i+1})"></i>${l}</span>`).join('')+(R.some(r=>r[m.k]==null)?`<span><i style="background:repeating-linear-gradient(45deg,var(--faint) 0 4px,var(--bg) 4px 8px)"></i>${m.k==='sh'?'Not comparable':'Too few heirs to show'}</span>`:'');
+  card()};
+const card=()=>{const r=st.f&&by[st.f],o=(k,f)=>r?(r[k]==null?'<small>'+(why(r,k)||'')+'</small>':f(r[k])):f(NE[k]);
+  const rows=[['Farmland sold in an average year','so',p1],['Changed farmland with no price','sh',pct],['Farmland likely to pass on in ten years','f10',pct,r?`${num(r.a10)} acres`:'9.8 million acres'],['Farmland, in twenty years','f20',pct,r?`${num(r.a20)} acres`:'22.7 million acres'],['Homes likely to pass on in ten years','h10',pct,r?`${num(r.d10)} homes`:'56,000 homes'],['Homes, in twenty years','h20',pct,r?`${num(r.d20)} homes`:'142,000 homes'],['Homes with an owner 75 or older','s75',pct,r?`give or take ${r.moe<1?'less than 1 point':Math.round(r.moe)+(Math.round(r.moe)===1?' point':' points')}`:''],['Taxed inheritance per resident, a year','inh',usd],['Goes to heirs in other states','out',pct],['Farmland rented from others','rent',pct],['Farmers making estate or succession decisions','plan',pct]];
+  $('det').innerHTML=`<h3>${r?r.n+' County':'Nebraska'}</h3><p>${r?(r.r===r.n?'Shown apart from the farm districts':r.r+' region'):'Choose a county on the map or in the list'}</p><table><thead><tr><th></th><th>${r?'County':'State'}</th>${r?'<th>State</th>':''}</tr></thead><tbody>${rows.map(([l,k,f,x])=>`<tr><td>${l}${x&&!(r&&r[k]==null)?`<small>${x}</small>`:''}</td><td>${o(k,f)}</td>${r?`<td>${f(NE[k])}</td>`:''}</tr>`).join('')}</tbody></table>`;
+  $('sel').setAttribute('d',r?path(D.geo[r.f]):'')};
+$('m').innerHTML=['Records and surveys','Our estimates'].map((g,e)=>`<optgroup label="${g}">${M.map((m,i)=>m.e===e?`<option value="${i}">${m.t}</option>`:'').join('')}</optgroup>`).join('');
+$('c').innerHTML='<option value="">All of Nebraska</option>'+R.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(r=>`<option value="${r.f}">${r.n}</option>`).join('');
+$('m').onchange=e=>{st.m=M[+e.target.value];hide();draw()};
+const pick=f=>{st.f=f||null;$('c').value=f||'';card()};
+$('c').onchange=e=>pick(e.target.value);
+$('cs').addEventListener('click',e=>{const f=e.target.dataset.f;if(f)pick(st.f===f?'':f)});
+const tip=$('tip');
+$('cs').addEventListener('pointermove',e=>{const f=e.target.dataset.f;if(!f||e.pointerType!=='mouse')return;const r=by[f],m=st.m,b=$('box').getBoundingClientRect(),v=r[m.k];
+  tip.innerHTML=`<b>${r.n} County</b>${v==null?why(r,m.k):m.f(v)}`;tip.style.display='block';$('hov').setAttribute('d',path(D.geo[f]));
+  const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.left=Math.max(4,Math.min(x+14,b.width-tip.offsetWidth-6))+'px';tip.style.top=(y+tip.offsetHeight+22>b.height?y-tip.offsetHeight-12:y+16)+'px'});
+const hide=()=>{tip.style.display='none';$('hov').setAttribute('d','')};$('cs').addEventListener('pointerleave',hide);
+draw();
+
+const Y=[[2010,363119,345873,2250,6892],[2011,404023,379393,2454,7311],[2012,789200,518903,3180,9351],[2013,606065,333665,3758,11028],[2014,613524,351439,3726,12318],[2015,745754,407776,4452,14332],[2016,751414,392681,4876,15366],[2017,790518,448489,5663,17052],[2018,781508,529060,5647,18683],[2019,806008,485803,5760,19688],[2020,970665,684502,7480,23823],[2021,1181684,894843,10396,28250],[2022,1430206,802919,11088,27118],[2023,1371250,673201,12453,24895],[2024,1397051,678939,12860,27927],[2025,1280911,666132,13389,28443]].map(([y,a,b,c,d])=>({y,f:100*a/(a+b),h:100*c/(c+d)}));
+const yr=$('yr'),yrDraw=()=>{const W=yr.clientWidth||560,H=300,l=38,r=86,t=14,b=26,x=i=>l+i*(W-l-r)/(Y.length-1),y=v=>H-b-v/80*(H-b-t),ln=k=>Y.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(d[k]).toFixed(1)).join('');
+  const last=Y[Y.length-1],step=W<460?5:3;
+  yr.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  yr.innerHTML=`<rect x="${x(12)-8}" y="${t}" width="${x(15)-x(12)+16}" height="${H-b-t}" fill="var(--faint)" opacity=".35"/>`+[0,20,40,60,80].map(v=>`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${v}%</text>`).join('')
+  +Y.map((d,i)=>i%step===0?`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${d.y}</text>`:'').join('')
+  +`<path d="${ln('h')}" fill="none" stroke="var(--mute)" stroke-width="2.5"/><path d="${ln('f')}" fill="none" stroke="var(--acc)" stroke-width="3.5"/>`
+  +Y.map((d,i)=>`<circle cx="${x(i)}" cy="${y(d.f)}" r="4" fill="var(--acc)"><title>${d.y}: ${d.f.toFixed(1)}% of farm acres</title></circle><circle cx="${x(i)}" cy="${y(d.h)}" r="3.5" fill="var(--mute)"><title>${d.y}: ${d.h.toFixed(1)}% of homes</title></circle>`).join('')
+  +`<text class="k" x="${W-r+12}" y="${y(last.f)+1}">${Math.round(last.f)}%</text><text x="${W-r+12}" y="${y(last.f)+17}">Farmland</text><text class="k" x="${W-r+12}" y="${y(last.h)+1}">${Math.round(last.h)}%</text><text x="${W-r+12}" y="${y(last.h)+17}">Homes</text>`
+  +`<text x="${x(0)}" y="${y(Y[0].f)-12}" text-anchor="start">${Math.round(Y[0].f)}%</text><text x="${x(0)}" y="${y(Y[0].h)-12}" text-anchor="start">${Math.round(Y[0].h)}%</text>`};
+const roYr=new ResizeObserver(yrDraw);roYr.observe(yr);yrDraw();
+
+const OW=['Inherited or given','Bought from relatives','Bought from others','Other'];
+$('own').innerHTML=[['Nebraska, 2014',[36.3,18,45.7,0],[36,18,46,0]],['United States, 1988',[25,18,51,6],[25,18,51,6]],['United States, 2014',[35,16,48,1],[35,16,48,1]],['United States, 2024',[38,24,36,3],[38,24,36,3]]].map(([n,v,s])=>`<div><p class="n">${n}</p><div class="bar">${v.map((q,i)=>q?`<span class="k${i+1}" style="flex:${q} 1 0" title="${OW[i]}: ${s[i]}%">${q>=6?s[i]+'%':''}</span>`:'').join('')}</div></div>`).join('');
+$('okey').innerHTML=OW.map((a,i)=>`<span><i class="k${i+1}"></i>${a}</span>`).join('');
+
+const AG=['Under 55','55 to 64','65 to 74','75 or older'];
+$('age').innerHTML=[['Homes',[48.66,20.53,18.31,12.5],[49,21,18,12]],['Farmland',[16.37,20.79,33.75,29.1],[16,21,34,29]]].map(([n,v,s])=>`<div><p class="n">${n}</p><div class="bar">${v.map((q,i)=>`<span class="s${i+1}" style="flex:${q} 1 0" title="${AG[i]}: ${s[i]}%">${s[i]}%</span>`).join('')}</div></div>`).join('');
+$('akey').innerHTML=AG.map((a,i)=>`<span><i class="s${i+1}"></i>${a}</span>`).join('');
+$('rg').innerHTML=[['56,000 homes','in ten years, about 1 in 10. Range: 46,000 to 64,000',10.46,8.73,12.07],['142,000 homes','in twenty years, about 1 in 4. Range: 124,000 to 158,000',26.76,23.4,29.71],['9.8 million acres','of farmland in ten years, about 1 in 5. Range: 8 to 11 million',21.09,16.54,24.03],['22.7 million acres','of farmland in twenty years, nearly half. Range: 19 to 25 million',48.62,40.85,52.93]].map(([b,s,m,a,z])=>`<div class="rr"><p><b>${b}</b><span>${s}</span></p><div class="tk"><i style="left:${a/.6}%;width:${(z-a)/.6}%"></i><u style="left:${m/.6}%"></u></div></div>`).join('');
+
+const G=[['Southeast',6963,115,26.3],['North (Sandhills)',6744,132,27.7],['South central',6707,109,34.8],['Northeast',6311,120,32.0],['East',4732,110,25.1],['Southwest',3744,87,26.2],['Central',3347,92,24.7],['Panhandle',2508,61,27.8],['Lancaster County',1855,53,31.2,1],['Douglas and Sarpy',1663,62,32.6,1]];
+$('reg').innerHTML='<div class="h"><span>Region</span><span></span><span class="v">Taxed heirs per 100 deaths</span><span class="v">Share sent out of state</span></div>'+G.map(([n,v,h,o,m])=>`<div class="r${m?' m':''}"><span>${n}</span><span class="b"><i style="width:calc((100% - 62px)*${(v/6963).toFixed(4)})"></i><b>$${num(Math.round(v/10)*10)}</b></span><span class="v">${h}</span><span class="v">${Math.round(o)}%</span></div>`).join('');
+
+$('tests').innerHTML=[['All 92 counties with records, by acres',66],['By assessed value',69],['By number of parcels',65],['2025 alone, the year least affected by later transfers',66],['Without the eight counties that seem to enter mostly sales',68],['Without the very largest transfers',65],['Without any transfer of a square mile or more, sold or not',61]].map(([t,v])=>`<div><span>${t}</span><span class="b"><i style="width:calc((100% - 48px)*${v/100})"></i><b>${v}%</b></span></div>`).join('');
+
+for(const t of document.querySelectorAll('.stack table'))for(const r of t.tBodies[0].rows)for(const c of r.cells)c.dataset.l=t.rows[0].cells[c.cellIndex].textContent;
+const T=[['n','County'],['r','Region'],['so','Farmland sold in an average year',p1,1],['sh','Changed farmland with no price',pct,1],['a10','Farm acres likely to pass on in ten years',num,1],['f10','Share of farm acres',pct,1],['d10','Homes likely to pass on in ten years',num,1],['h10','Share of homes',pct,1],['inh','Taxed inheritance per resident, a year',usd,1],['out','Share sent out of state',pct,1]];
+let so={k:'n',d:1};const tbl=$('tb').querySelector('table');
+const body=()=>{const q=$('q').value.trim().toLowerCase(),L=R.filter(r=>r.n.toLowerCase().includes(q)).sort((a,b)=>{const x=a[so.k],y=b[so.k];if(x==null||y==null)return (x==null)-(y==null);return so.d*(typeof x==='string'?x.localeCompare(y):x-y)});
+  tbl.tBodies[0].innerHTML=L.map(r=>`<tr>${T.map(([k,,f,n])=>{const v=r[k];return v==null?`<td class="n x">${k==='sh'?'Not comparable':'Too few'}</td>`:`<td${n?' class="n"':''}>${f?f(v):v}</td>`}).join('')}</tr>`).join('')||`<tr><td colspan="10">No county matches that name.</td></tr>`;
+  tbl.tHead.innerHTML=`<tr>${T.map(([k,l,,n])=>`<th scope="col"${n?' class="n"':''}${so.k===k?` aria-sort="${so.d>0?'ascending':'descending'}"`:''}><button type="button" data-k="${k}">${l}${so.k===k?(so.d>0?' ↑':' ↓'):''}</button></th>`).join('')}</tr>`};
+tbl.tFoot.innerHTML='<tr><td>Nebraska</td><td></td><td class="n">1.5%</td><td class="n">66%</td><td class="n">9,845,300</td><td class="n">21%</td><td class="n">55,510</td><td class="n">10%</td><td class="n">$3,092</td><td class="n">29%</td></tr>';
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;so=so.k===k?{k,d:-so.d}:{k,d:k==='n'||k==='r'?1:-1};body();$('tb').querySelector(`button[data-k="${k}"]`).focus()});
+$('q').oninput=body;body();
+$('cp').onclick=()=>{const H=[['n','County'],['r','Region'],['so','Farmland sold in an average year, %'],['sh','Changed farmland with no price, %'],['z','Farm acres with no price, 2022 to 2025'],['p','Farm acres with a price, 2022 to 2025'],['ac','All farm acres'],['a10','Farm acres likely to pass on in ten years, estimate'],['a20','Farm acres likely to pass on in twenty years, estimate'],['own','Owner-occupied homes'],['d10','Homes likely to pass on in ten years, estimate'],['d20','Homes likely to pass on in twenty years, estimate'],['s75','Homes with an owner 75 or older, %'],['moe','Margin of error on that share, points'],['inh','Taxed inheritance per resident, a year, $'],['out','Share to heirs in other states, %'],['rent','Farmland rented from others, %'],['plan','Farmers making estate or succession decisions, %']];
+  const s=[H.map(h=>h[1]),...R.map(r=>H.map(([k])=>r[k]??''))].map(l=>l.join('\t')).join('\n');
+  navigator.clipboard.writeText(s).then(()=>{$('cpm').textContent='Copied. Paste it into a spreadsheet.'},()=>{$('cpm').textContent='This browser blocked the copy.'})};
+}
+</script>
+</body></html>
